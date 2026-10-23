@@ -1,5 +1,6 @@
 import pickle
 import sys
+import os
 
 # import numpy as np
 import random
@@ -368,7 +369,7 @@ def game_driver(screen, SQAIZE, width, RADIUS):
 
     # MUST CHANGE LINK HERE
     # Original link: C:\\Users\\agraw\\PycharmProjects\\AI-Assignment2\\20180827_final_5.dat.gz
-    qtable = pickle.load(gzip.open("C:\\Users\\Christina\\Downloads\\qplay.dat.gz", "rb"))
+    qtable = pickle.load(gzip.open(os.path.dirname(os.path.realpath(__file__))+"/qplay.dat.gz", "rb"))
     board = Board.create_board()
     current_node = TreeNode(board, None, 0, 0)
     current_state = current_node.state
