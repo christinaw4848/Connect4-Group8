@@ -19,4 +19,5 @@ To train the ***Q learning agent***, you can play it against the MCTS agent, and
 Overall, these agents provide a fun and exciting way to explore the capabilities of reinforcement learning algorithms in the context of a popular game.
 
 ## Links
+This repository is built on the Github repository created by captnofdead: https://github.com/captnofdead/Connect4_Game
 [![linkedin](https://img.shields.io/badge/linkedin-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/dhairyagrawal/)
