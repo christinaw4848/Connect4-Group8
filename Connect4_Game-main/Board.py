@@ -46,7 +46,7 @@ def final_move(board, move):
     return False
 
 
-def get_turn(turn):
+"""def get_turn(turn):
     return 2 if turn == 1 else 1
 
 
@@ -67,7 +67,7 @@ def valid_moves(board):
 def get_next_open_row(board, col):
     for r in range(Rows):
         if board[r][col] == 0:
-            return r
+            return r"""
 
 
 def print_board(board):

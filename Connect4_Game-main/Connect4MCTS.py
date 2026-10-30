@@ -42,7 +42,6 @@ CC = 2
 # and if the game can be continued and none won
 # else it returns true
 def checkdraw(board):
-    count = 0
     if checkwin(board) == 0 or checkwin(board) == 1:
         return False
     else:

@@ -60,7 +60,7 @@ def final_move(board, move):
     return False
 
 
-def get_turn(turn):
+"""def get_turn(turn):
     if turn == 0:
         turn = turn + 1
     else:
@@ -86,7 +86,7 @@ def valid_moves(board):
 def get_next_open_row(board, col):
     for r in range(Rows):
         if board[r][col] == 0:
-            return r
+            return r"""
 
 
 def print_board(board):
@@ -104,27 +104,20 @@ class TreeNode:
         self.Poss_Child = GetNeighbourMoves(state, level)
         self.level = level
 
-
-Rows = 6
-Cols = 5
 CC = 2
-
 
 # This function check if the game is draw
 # it returns False if anyone player has won
 # and if the game can be continued and none won
 # else it returns true
 def checkdraw(board):
-    count = 0
     if checkwin(board) == 0 or checkwin(board) == 1:
         return False
     else:
-        for c in range(len(board[0])):
-            if board[0][c] != 2:
-                count = count + 1
-        if count == Cols:
-            return True
-    return False
+        for c in board[0]:
+            if c == 2:
+                return False
+        return True
 
 
 # This checks which player has won the game
@@ -288,7 +281,6 @@ def mcts_n(parent_node, n):
 
     parent_node = initial_node
     lists = []
-    parent_node = initial_node
     for i in parent_node.children:
         if checkwin(i.state) == parent_node.turn:
             return i
