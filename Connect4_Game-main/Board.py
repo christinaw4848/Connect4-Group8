@@ -7,16 +7,11 @@ Cols = 7 #was 6
 
 # changed params from 5, 6 to 6, 7
 # fixed col and row issue
-def create_board(n=6, m=7):
+def create_board(n = Rows, m = Cols):
     Rows = n
     Cols = m
-    board = []
-    board_row = []
-    for c in range(Cols):
-        board_row.append(2)
-    for r in range(Rows):
-        board.append(copy.deepcopy(board_row))
-    return board
+    return [[2 for c in range(Cols)] for r in range(Rows)]
+
 
 
 def final_move(board, move):
@@ -52,12 +47,7 @@ def final_move(board, move):
 
 
 def get_turn(turn):
-    if turn == 0:
-        turn = turn + 1
-    else:
-        turn = turn + 1
-        turn = turn % 2
-    return turn
+    return 2 if turn == 1 else 1
 
 
 def valid_move(board, turn):

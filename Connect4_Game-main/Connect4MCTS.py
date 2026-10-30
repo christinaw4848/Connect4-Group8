@@ -46,12 +46,10 @@ def checkdraw(board):
     if checkwin(board) == 0 or checkwin(board) == 1:
         return False
     else:
-        for c in range(len(board[0])):
-            if board[0][c] != 2:
-                count = count + 1
-        if count == Cols:
-            return True
-    return False
+        for c in board[0]:
+            if c == 2:
+                return False
+        return True
 
 
 # This checks which player has won the game
@@ -178,10 +176,7 @@ def printstate(board):
 
 
 def islegal(board,col):
-    if board[0][col] == 2:
-        return True
-    return False
-
+    return board[0][col] == 2
 
 # This is a function to simulate the game for human player
 #     here we take the input from the user and play it on the board
@@ -374,35 +369,43 @@ def game_driver(screen, SQAIZE, width, RADIUS):
     current_node = TreeNode(board, None, 0, 0)
     current_state = current_node.state
     lastmove = 0
-    while checkwin(current_state) == 2 and not checkdraw(current_state):
+    px = 0
+    game_running = True
+    while game_running:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                sys.exit()
+                game_running = False
             if event.type == pygame.MOUSEMOTION:
-                pygame.draw.rect(screen, BLACK, (0, 0, width, SQAIZE))
                 px = event.pos[0]
-                if turn == 0:
-                    pygame.draw.circle(screen, RED, (px, int(SQAIZE/2)), RADIUS)
-                else:
-                    pygame.draw.circle(screen, YELLOW, (px, int(SQAIZE/2)), RADIUS)
-            pygame.display.update()
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if turn == 0:
-                    px = event.pos[0]
-                    col = int(math.floor(px/SQAIZE))
-                    current_node = human_player(current_node, current_state, turn, current_node.level, col)
-                    current_state = current_node.state
-                    lastmove = 1
+                if checkwin(current_state) != 2 or checkdraw(current_state):
+                    game_running = False
                 else:
-                    px = event.pos[0]
-                    col = int(math.floor(px / SQAIZE))
-                    current_node = mcts_n(current_node, 200)
-                    current_state = current_node.state
-                    printstate(current_state)
-                    lastmove = 0
-                turn = turn ^ 1
-                draw_board(current_state, screen, SQAIZE, RADIUS)
-    pygame.time.wait(3000)
+                    if turn == 0:
+                        px = event.pos[0]
+                        col = int(math.floor(px/SQAIZE))
+                        if islegal(current_state, col):
+                            current_node = human_player(current_node, current_state, turn, current_node.level, col)
+                            current_state = current_node.state
+                            lastmove = 1
+                            turn = turn ^ 1
+                    else:
+                        px = event.pos[0]
+                        col = int(math.floor(px / SQAIZE))
+                        if islegal(current_state, col):
+                            current_node = mcts_n(current_node, 200)
+                            current_state = current_node.state
+                            printstate(current_state)
+                            lastmove = 0
+                            turn = turn ^ 1
+
+        screen.fill(BLACK)        
+        if turn == 0:
+            pygame.draw.circle(screen, RED, (px, int(SQAIZE/2)), RADIUS)
+        else:
+            pygame.draw.circle(screen, YELLOW, (px, int(SQAIZE/2)), RADIUS)
+        draw_board(current_state, screen, SQAIZE, RADIUS)
+        pygame.display.update()
 
 
 def draw_board(board, screen, SQAIZE, RADIUS):
@@ -415,8 +418,6 @@ def draw_board(board, screen, SQAIZE, RADIUS):
                 pygame.draw.circle(screen, RED, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
             if board[r][c] == 0:
                 pygame.draw.circle(screen, YELLOW, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
-    pygame.display.update()
-
 
 def main():
     pygame.init()
@@ -426,8 +427,8 @@ def main():
     size = (width, height)
     RADIUS = int(SQAIZE/2-3)
     screen = pygame.display.set_mode(size)
-    pygame.display.update()
     game_driver(screen, SQAIZE, width, RADIUS)
+    pygame.quit()
 
 
 if __name__ == '__main__':

@@ -25,13 +25,7 @@ Cols = 7 #was 6
 def create_board(n = Rows, m = Cols):
     Rows = n
     Cols = m
-    board = []
-    board_row = []
-    for c in range(Cols):
-        board_row.append(2)
-    for r in range(Rows):
-        board.append(copy.deepcopy(board_row))
-    return board
+    return [[2 for c in range(Cols)] for r in range(Rows)]
 
 
 def final_move(board, move):
@@ -256,10 +250,8 @@ def printstate(board):
     print("---------------")
 
 
-def islegal(board, col):
-    if board[0][col] == 2:
-        return True
-    return False
+def islegal(board,col):
+    return board[0][col] == 2
 
 
 # This is a function to simulate the game for human player
