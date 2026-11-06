@@ -30,6 +30,25 @@ import time
 import sys
 import math
 
+
+from ucimlrepo import fetch_ucirepo 
+  
+# fetch dataset 
+connect_4 = fetch_ucirepo(id=26) 
+  
+# data (as pandas dataframes) 
+X = connect_4.data.features 
+y = connect_4.data.targets 
+  
+# metadata 
+print(connect_4.metadata) 
+  
+# variable information 
+print(connect_4.variables) 
+
+
+
+
 BLUE = (0, 0, 255)
 BLACK = (0, 0, 0)
 RED = (255, 0, 0)
@@ -135,17 +154,54 @@ def expectimax_player(board):
 def expectimax(node, board, depth = SEARCH_DEPTH):
     winner = checkwin(board)
     if (winner == AI_PLAYER):
-        return 1000
+        return 100000
     if (winner == OPPONENT):
-        return -1000
+        return -100000
+    if (depth == 0):
+        return evaluation_function(board)
+    else:
+        node.turn = AI_PLAYER if node.turn == OPPONENT else OPPONENT
+        if (node.turn == AI_PLAYER):
+            best_value = -math.inf
+            for child in node.Poss_Child:
+                child_node = TreeNode(child, node, OPPONENT, OPPONENT)
+                value = expectimax(child_node, child, depth - 1)
+                best_value = max(best_value, value)
+            return best_value
+        else:
+            total_value = 0
+            for child in node.Poss_Child:
+                child_node = TreeNode(child, node, AI_PLAYER, AI_PLAYER)
+                value = expectimax(child_node, child, depth - 1)
+                total_value += value
+            return total_value / len(node.Poss_Child) if node.Poss_Child else 0
+        
 
-
-    
-
-    pass
+def plys(board):
+    return sum(1 for row in board for cell in row if cell != 2)
 
 def evaluation_function(board):
-    pass
+    winner = checkwin(board)
+    if winner == AI_PLAYER:
+        return 100000
+    if winner == OPPONENT:
+        return -100000
+
+    if plys(board) == 8:
+        # do evaluation with datasest
+        pass
+
+    #evaluation function otherwise
+    # centre positions, small values
+
+    #evaluate horizontal, vertical, diagonal lines for both players:
+    # four in a row: largest value
+    # three in a row WITH empty space to add another one
+    # two in a row
+    # one in a row
+
+    score = 0;
+    return 0
 
 
 # This is a function to simulate the game for human player
@@ -201,6 +257,7 @@ def game_driver(screen, SQAIZE, width, RADIUS):
                     px = event.pos[0]
                     col = int(math.floor(px / SQAIZE))
                     # current_node = mcts_n(current_node, 200)
+                    current_node = expectimax_player(current_state)
                     current_state = current_node.state
                     # printstate(current_state)
                     lastmove = 0
