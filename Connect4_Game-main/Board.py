@@ -40,6 +40,49 @@ def final_move(board, move):
 
     return False
 
+def checkdraw(board):
+    win = checkwin(board)
+    if win == 0 or win == 1:
+        return False
+    else:
+        for c in board[0]:
+            if c == 2:
+                return False
+        return True
+
+# This checks which player has won the game
+# returns 0 if player 0 has won or 1 if player 1 has won
+# returns 2 if none has won i.e. either draw or game can be continued
+def checkwin(board):
+    for r in range(Rows):
+        for c in range(Cols - 3):
+            if board[r][c] == 0 and board[r][c + 1] == 0 and board[r][c + 2] == 0 and board[r][c + 3] == 0:
+                return 0
+            if board[r][c] == 1 and board[r][c + 1] == 1 and board[r][c + 2] == 1 and board[r][c + 3] == 1:
+                return 1
+
+    for r in range(Rows - 3):
+        for c in range(Cols):
+            if board[r][c] == 0 and board[r + 1][c] == 0 and board[r + 2][c] == 0 and board[r + 3][c] == 0:
+                return 0
+            if board[r][c] == 1 and board[r + 1][c] == 1 and board[r + 2][c] == 1 and board[r + 3][c] == 1:
+                return 1
+
+    for r in range(Rows - 3):
+        for c in range(Cols - 3):
+            if board[r][c] == 0 and board[r + 1][c + 1] == 0 and board[r + 2][c + 2] == 0 and board[r + 3][c + 3] == 0:
+                return 0
+            if board[r][c] == 1 and board[r + 1][c + 1] == 1 and board[r + 2][c + 2] == 1 and board[r + 3][c + 3] == 1:
+                return 1
+
+    for r in range(3, Rows):
+        for c in range(Cols - 3):
+            if board[r][c] == 0 and board[r - 1][c + 1] == 0 and board[r - 2][c + 2] == 0 and board[r - 3][c + 3] == 0:
+                return 0
+            if board[r][c] == 1 and board[r - 1][c + 1] == 1 and board[r - 2][c + 2] == 1 and board[r - 3][c + 3] == 1:
+                return 1
+    return 2
+
 
 """def get_turn(turn):
     return 2 if turn == 1 else 1
