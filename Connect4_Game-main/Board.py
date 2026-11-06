@@ -1,7 +1,4 @@
-import numpy as np
-import random
-import math
-import copy
+
 Rows = 6 #was 5
 Cols = 7 #was 6
 
@@ -11,8 +8,6 @@ def create_board(n = Rows, m = Cols):
     Rows = n
     Cols = m
     return [[2 for c in range(Cols)] for r in range(Rows)]
-
-
 
 def final_move(board, move):
     for r in range(Rows):

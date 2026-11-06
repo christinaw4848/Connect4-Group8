@@ -111,7 +111,8 @@ CC = 2
 # and if the game can be continued and none won
 # else it returns true
 def checkdraw(board):
-    if checkwin(board) == 0 or checkwin(board) == 1:
+    win = checkwin(board)
+    if win == 0 or win == 1:
         return False
     else:
         for c in board[0]:
@@ -344,7 +345,7 @@ def parta(node):
     print("MCT40 = ", count, "Draw = ", draw, "MCT200 = ", winner2)
 
 
-class qlnode():
+class QLNode():
     def __init__(self, qtable, alpha, gamma, epsilon):
         self.epsilon = epsilon
         self.q_table = qtable
