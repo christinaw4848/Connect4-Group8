@@ -72,6 +72,62 @@ def final_move(board, move):
     return 2
 
 
+# Improved: checks who won, if tie, or if still ongoing
+#  Returns player (0 or 1) if player one, return opponent (0 or 1) if opponent won, 3 for tie, 2 if still ongoing
+def final_move_better(board, player):
+
+    #opponent
+    opponent = (player+1)%2
+
+    #Check for horizontal, vertical, and diagonal wins for the given player (player)
+
+    for r in range(Rows):
+        for c in range(Cols-3):
+            #Check for horizontal win (columns c, c+1, c+2, c+3 in row r)
+            if board[r][c] == player and board[r][c+1] == player and board[r][c+2] == player and board[r][c+3] == player:
+                return player
+            elif board[r][c] == opponent and board[r][c+1] == opponent and board[r][c+2] == opponent and board[r][c+3] == opponent:
+                return opponent
+
+    for r in range(Rows-3):
+        for c in range(Cols):
+            #Check for vertical win (rows r, r+1, r+2, r+3 in column c)
+            if board[r][c] == player and board[r+1][c] == player and board[r+2][c] == player and board[r+3][c] == player:
+                return player
+            elif board[r][c] == opponent and board[r+1][c] == opponent and board[r+2][c] == opponent and board[r+3][c] == opponent:
+                return opponent
+
+    for r in range(Rows-3):
+        for c in range(Cols-3):
+            #Check for diagonal win (rows r, r+1, r+2, r+3 in column c, c+1, c+2, c+3)
+            if board[r][c] == player and board[r+1][c+1] == player and board[r+2][c+2] == player and board[r+3][c+3] == player:
+                return player
+            elif board[r][c] == opponent and board[r+1][c+1] == opponent and board[r+2][c+2] == opponent and board[r+3][c+3] == opponent:
+                return opponent
+
+    for r in range(3, Rows):
+        for c in range(Cols-3):
+            #Check for reverse diagonal win (rows r, r-1, r-2, r-3 in column c, c+1, c+2, c+3)
+            if board[r][c] == player and board[r-1][c+1] == player and board[r-2][c+2] == player and board[r-3][c+3] == player:
+                return player
+            if board[r][c] == opponent and board[r-1][c+1] == opponent and board[r-2][c+2] == opponent and board[r-3][c+3] == opponent:
+                return opponent
+
+    #Count to keep track of top row pieces
+    count = 0
+
+    #Check if the top row is full (if all columns in the top row are not empty)
+    for c in range(Cols):
+        if board[0][c] != 2:
+            count = count + 1
+    #If the top row is full, return 3 to indicate a draw
+    if count == Cols:
+        return 3
+
+    # return 2 if game is still ongoing
+    return 2
+
+
 #  Function to get the next player's turn (1 for player 2, 0 for player 1)
 def get_turn(turn):
     
