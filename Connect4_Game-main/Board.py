@@ -1,5 +1,5 @@
 # For slots in the board, (0) represents player 1, (1) represents player 2, and (2) represents an empty space
-# Row 0 is the top of the board, and row 5 is the bottom of the board
+# Row 0 is the top of the board, and row 6 is the bottom of the board
 # For turns, (0) represents player 1 and (1) represents player 2
 
 
@@ -73,7 +73,7 @@ def final_move(board, move):
 
 
 # Improved: checks who won, if tie, or if still ongoing
-#  Returns player (0 or 1) if player one, return opponent (0 or 1) if opponent won, 3 for tie, 2 if still ongoing
+#  Returns player (0 or 1) if player won, return opponent (0 or 1) if opponent won, 3 for tie, 2 if still ongoing
 def final_move_better(board, player):
 
     #opponent

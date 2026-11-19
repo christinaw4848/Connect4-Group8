@@ -10,6 +10,9 @@ Depth_Limit = 4
 Alpha_Beta_Player = -1
 Opponent = -1
 
+
+# ******** ALPHA BETA ALGORITHM **********
+
 # TreeNode class to represent each node in the game tree (node = board state)
 class TreeNode:
     # Constructor to initialize a TreeNode with its state, parent, turn, and level
@@ -144,8 +147,6 @@ def choose_move_alpha_beta(board,player):
 
         #do alpha-beta search using depth 1 (immediate child of the route)
         child_utility = alpha_beta(child,1,alpha,inf)
-        print("Column:", child.column, "Utility:", child_utility)
-
 
         #if a better utility is found...
         if best_utility < child_utility:
@@ -192,6 +193,10 @@ def make_move_child_board(board, col, turn):
 
     #Return the child board after making the move
     return child_board
+
+
+
+# ******** EVALUATION FUNCTION **********
 
 # Function to return the utility of the given board
 def evaluation_board(board):
@@ -424,9 +429,6 @@ def get_utility_availability(board, empty_positions, player_count, opponent_coun
         #Calculate how many moves until the AI can perform the given move
         moves_until_open = next_available_row - row
 
-        print("Next available row:", next_available_row)
-        print("Moves until open:", moves_until_open)
-
         #If can access immediately, full points
         #We get the first move, so all even moves (0,2,4) are ours, and odd moves (1,3) are opponents
         if (moves_until_open == 0 and not bonus_added):
@@ -471,6 +473,8 @@ def get_utility_blocking(board, empty_positions,player_count,opponent_count):
     #return blocking score
     return curr_score
 
+
+# ******** MAIN **********
 
 def main():
     print("ayoooooo")
