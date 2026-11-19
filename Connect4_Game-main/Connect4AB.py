@@ -58,7 +58,7 @@ def alpha_beta(node, depth, alpha, beta):
 
     #if the depth-limit has been reached (but no end-game state)
     if depth == Depth_Limit:
-        return evaluation_board(node.board)
+        return evaluation_board(node.board,node.turn)
 
     #reset max and min values (default placeholders)
     currMax = -inf
@@ -129,37 +129,38 @@ def choose_move_alpha_beta(board,player):
     #Set the opponent and player
     set_player_opponent(player)
 
-    #create tree root node (depth = 0)
-    root = TreeNode(0,Alpha_Beta_Player,board,0)
+    #check if game has ended
+    check_end = Board.final_move_better(board,player)
 
-    #get immediate children for the root
-    get_children(root)
+    #make sure not to return if a tie
+    if check_end == 2 :
 
-    #variables for holding the best utility, and the best move
-    best_utility = -inf
-    col_best_move = 0
+        #create tree root node (depth = 0)
+        root = TreeNode(0,Alpha_Beta_Player,board,0)
 
-    #Since the root is a max, alpha needs to be updated (beta for MIN)
-    alpha = -inf
+        #get immediate children for the root
+        get_children(root)
 
-    #for every child
-    for child in root.children:
+        #variables for holding the best utility, and the best move
+        best_utility = -inf
+        col_best_move = 0
 
-        #do alpha-beta search using depth 1 (immediate child of the route)
-        child_utility = alpha_beta(child,1,alpha,inf)
+        #for every child
+        for child in root.children:
 
-        #if a better utility is found...
-        if best_utility < child_utility:
+            #do alpha-beta search using depth 1 (immediate child of the route)
+            child_utility = alpha_beta(child,1,best_utility,inf)
 
-             #set that as the new best utility, and save the column in which that move is made
-             best_utility = child_utility
-             col_best_move= child.column
+            #if a better utility is found...
+            if best_utility < child_utility:
 
-        #update alpha every time to the highest utility
-        alpha = best_utility
+                #set that as the new best utility, and save the column in which that move is made
+                best_utility = child_utility
+                col_best_move= child.column
 
-    #return the best move for Alpha-Beta is make!     
-    return col_best_move
+        #return the best move for Alpha-Beta is make!     
+        return col_best_move
+    return None
      
 # Need to get the children (build the tree before exploring)
 def get_children(parent_node):
@@ -199,11 +200,11 @@ def make_move_child_board(board, col, turn):
 # ******** EVALUATION FUNCTION **********
 
 # Function to return the utility of the given board
-def evaluation_board(board):
-    return (evaluate_horizontal(board) + evaluate_vertical(board)  + evaluate_diagonal(board)  + evaluate_reverse_diagonal(board) )
+def evaluation_board(board,turn):
+    return (evaluate_horizontal(board,turn) + evaluate_vertical(board,turn)  + evaluate_diagonal(board,turn)  + evaluate_reverse_diagonal(board,turn) )
 
 # Evaluate all horizontal combinations for utility
-def evaluate_horizontal(board):
+def evaluate_horizontal(board,turn):
 
     #current score = horizontal utility 
     curr_score = 0
@@ -235,14 +236,14 @@ def evaluate_horizontal(board):
             
             #get the horizontal utility
             curr_score += get_utility_piece(player_count,opponent_count)
-            curr_score += get_utility_availability(board, empty_positions,player_count,opponent_count)
-            curr_score += get_utility_blocking(board, empty_positions,player_count,opponent_count)
+            curr_score += get_utility_availability(board, turn, empty_positions,player_count,opponent_count)
+            curr_score += get_utility_blocking(board, turn, empty_positions,player_count,opponent_count)
 
     #return horizontal utility!
     return curr_score
 
 # Evaluate all vertical combinations for utility
-def evaluate_vertical(board):
+def evaluate_vertical(board,turn):
 
     #current score = vertical utility 
     curr_score = 0
@@ -274,14 +275,14 @@ def evaluate_vertical(board):
             
             #get the vertical utility
             curr_score += get_utility_piece(player_count,opponent_count)
-            curr_score += get_utility_availability(board, empty_positions,player_count,opponent_count)
-            curr_score += get_utility_blocking(board, empty_positions,player_count,opponent_count)
+            curr_score += get_utility_availability(board, turn,empty_positions,player_count,opponent_count)
+            curr_score += get_utility_blocking(board, turn,empty_positions,player_count,opponent_count)
 
     #return vertical utility!
     return curr_score          
 
 # Evaluate all diagonal combinations for utility
-def evaluate_diagonal(board):
+def evaluate_diagonal(board,turn):
 
     #current score = diagonal utility 
     curr_score = 0
@@ -315,15 +316,15 @@ def evaluate_diagonal(board):
             
             #get the diagonal utility
             curr_score += get_utility_piece(player_count,opponent_count)
-            curr_score += get_utility_availability(board, empty_positions,player_count,opponent_count)
-            curr_score += get_utility_blocking(board, empty_positions,player_count,opponent_count)
+            curr_score += get_utility_availability(board, turn,empty_positions,player_count,opponent_count)
+            curr_score += get_utility_blocking(board, turn,empty_positions,player_count,opponent_count)
 
 
     #return diagonal utility!
     return curr_score        
 
 # Evaluate all reverse diagonal combinations for utility
-def evaluate_reverse_diagonal(board):
+def evaluate_reverse_diagonal(board,turn):
     
     #current score = reverse diagonal utility 
     curr_score = 0
@@ -355,8 +356,8 @@ def evaluate_reverse_diagonal(board):
 
             #get the reverse diagonal utility
             curr_score += get_utility_piece(player_count,opponent_count)
-            curr_score += get_utility_availability(board, empty_positions,player_count,opponent_count)
-            curr_score += get_utility_blocking(board, empty_positions,player_count,opponent_count)
+            curr_score += get_utility_availability(board, turn,empty_positions,player_count,opponent_count)
+            curr_score += get_utility_blocking(board, turn, empty_positions,player_count,opponent_count)
 
     #return reverse diagonal utility!
     return curr_score  
@@ -405,7 +406,7 @@ def get_utility_piece(player_count, opponent_count):
     return curr_score 
 
 #is it accessible cause availability exisits
-def get_utility_availability(board, empty_positions, player_count, opponent_count):
+def get_utility_availability(board, turn, empty_positions, player_count, opponent_count):
     #current score = availability utility
     curr_score = 0
     availability_bonus = 0
@@ -426,28 +427,32 @@ def get_utility_availability(board, empty_positions, player_count, opponent_coun
         #get the next available move in the given column (where empty spot was found)
         next_available_row = Board.get_next_open_row(board,col)
 
-        #Calculate how many moves until the AI can perform the given move
+        #Calculate how many moves until the given move can be performed
         moves_until_open = next_available_row - row
 
-        #If can access immediately, full points
-        #We get the first move, so all even moves (0,2,4) are ours, and odd moves (1,3) are opponents
-        if (moves_until_open == 0 and not bonus_added):
-            bonus_added = True
-            curr_score += availability_bonus
+        #Find out who makes the next move
+        curr_turn = -1
+
+        #If the move is even, it is the current player's turn
+        if((moves_until_open)%2 ==0):
+            curr_turn = turn
+        #odd? next player's turn
         else:
-            if ((moves_until_open)%2 == 0 and not bonus_added):
-                #it will be our move when it opens
-                bonus_added = True
-                curr_score += availability_bonus/(moves_until_open+1)
-            else:
-                #opponent gets to go first (no oppurtunity)
-                curr_score += 0
+            curr_turn = Board.get_turn(turn)
+
+        #If its current Player turn and no bonus has been added
+        if (curr_turn == Alpha_Beta_Player and not bonus_added):
+            #set marker to true (only one added bonus)
+            bonus_added = True
+            #add bonus based on moves until open
+            #If moves until open is 0 (immediate move) then the full bonus is given
+            curr_score += availability_bonus/(moves_until_open+1)
 
     #return availability
     return curr_score
         
 #is it accessible cause availability exisits
-def get_utility_blocking(board, empty_positions,player_count,opponent_count):
+def get_utility_blocking(board, turn, empty_positions,player_count,opponent_count):
     
     #current score = blocking utility
     curr_score = 0
@@ -458,13 +463,24 @@ def get_utility_blocking(board, empty_positions,player_count,opponent_count):
         #get the next available move in the given column (where empty spot was found)
         next_available_row = Board.get_next_open_row(board,col)
 
-        #Calculate how many moves until the AI can perform the given move
+        #Calculate how many moves until the given move can be performed
         moves_until_open = next_available_row - row
+
+        #Find out who makes the next move
+        curr_turn = -1
+
+        #If the move is even, it is the current player's turn
+        if((moves_until_open)%2 ==0):
+            curr_turn = turn
+        #odd? next player's turn
+        else:
+            curr_turn = Board.get_turn(turn)
 
         #If the opponent has the oppurtunity to win...
         if (opponent_count == 3 and player_count ==0 ):
+
             #If we can access first, full points for blocking
-            if ((moves_until_open)%2 == 0):
+            if (curr_turn == Alpha_Beta_Player):
                 curr_score += 100
             else:
                 #opponent gets to go first (uh oh)
