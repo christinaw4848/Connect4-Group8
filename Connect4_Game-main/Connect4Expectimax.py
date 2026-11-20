@@ -129,45 +129,55 @@ def GetNeighbourMoves(parent_node, level):
 
 # expectimax implementation
 AI_PLAYER = 0
-OPPONENT = 1 # human, other AI?
-SEARCH_DEPTH = 4
+OPPONENT = 1 # human, other AI
+
+MAX_PLAYER = AI_PLAYER
+MIN_PLAYER = OPPONENT
+
+SEARCH_DEPTH = 6 # default depth used for human vs ai
+AI_PLAYER_DEPTH = 6 # only used for ai vs ai
+OPPONENT_DEPTH = 6 # only used for ai vs ai
 FIRST_PLAYER = OPPONENT
-def expectimax_player(board):
-    root = TreeNode(board, None, AI_PLAYER, AI_PLAYER)
+def expectimax_player(board, max_player=AI_PLAYER, depth=SEARCH_DEPTH):
+    global MAX_PLAYER, MIN_PLAYER
+    MAX_PLAYER = max_player
+    MIN_PLAYER = max_player ^ 1
+
+    root = TreeNode(board, None, max_player, max_player)
     if (checkwin(board) != 2 or checkdraw(board) or not root.Poss_Child):
         return root
 
     best_child = root.Poss_Child[0]
     best_value = -math.inf
     for child_board in root.Poss_Child:
-        child = TreeNode(child_board, root, OPPONENT, OPPONENT)
-        value = expectimax(child, child_board, SEARCH_DEPTH - 1)
+        child = TreeNode(child_board, root, MIN_PLAYER, MIN_PLAYER)
+        value = expectimax(child, child_board, depth - 1)
         if (value > best_value):
             best_value = value
             best_child = child_board
-    return TreeNode(best_child, root, AI_PLAYER, AI_PLAYER)
+    return TreeNode(best_child, root, max_player, max_player)
 
 
 def expectimax(node, board, depth = SEARCH_DEPTH):
     winner = checkwin(board)
-    if (winner == AI_PLAYER):
+    if winner == MAX_PLAYER:
         return 100000
-    if (winner == OPPONENT):
+    if winner == MIN_PLAYER:
         return -100000
     if (depth == 0):
         return evaluation_function(board, node.turn)
 
-    if (node.turn == AI_PLAYER):
+    if node.turn == MAX_PLAYER:
         best_value = -math.inf
         for child in node.Poss_Child:
-            child_node = TreeNode(child, node, OPPONENT, OPPONENT)
+            child_node = TreeNode(child, node, MIN_PLAYER, MIN_PLAYER)
             value = expectimax(child_node, child, depth - 1)
             best_value = max(best_value, value)
         return best_value
 
     total_value = 0
     for child in node.Poss_Child:
-        child_node = TreeNode(child, node, AI_PLAYER, AI_PLAYER)
+        child_node = TreeNode(child, node, MAX_PLAYER, MAX_PLAYER)
         value = expectimax(child_node, child, depth - 1)
         total_value += value
     return total_value / len(node.Poss_Child) if node.Poss_Child else 0
@@ -207,25 +217,26 @@ def board_to_dataset_key(board, first_player):
     return tuple(position)
 
 
-def evaluation_function(board, turn=AI_PLAYER):
+# Start of evaluation function components
+def evaluation_function(board, turn=MAX_PLAYER):
     winner = checkwin(board)
-    if winner == AI_PLAYER:
+    if winner == MAX_PLAYER:
         return 100000
-    if winner == OPPONENT:
+    if winner == MIN_PLAYER:
         return -100000
 
     if plys(board) == 8:
-        print("Checking dataset for board state...")
+        # print("Checking dataset for board state...")
         key = board_to_dataset_key(board, FIRST_PLAYER)
         outcome = get_dataset_lookup().get(key)
 
         if outcome is not None:
-            first_player_is_ai = FIRST_PLAYER == AI_PLAYER
+            first_player_is_max = FIRST_PLAYER == MAX_PLAYER
 
             if outcome == "win":
-                return 100000 if first_player_is_ai else -100000
+                return 100000 if first_player_is_max else -100000
             if outcome == "loss":
-                return -100000 if first_player_is_ai else 100000
+                return -100000 if first_player_is_max else 100000
             if outcome == "draw":
                 return 0
 
@@ -250,9 +261,9 @@ def evaluate_horizontal(board, turn):
             empty_positions = []
 
             for i in range(4):
-                if board[r][c + i] == AI_PLAYER:
+                if board[r][c + i] == MAX_PLAYER:
                     player_count += 1
-                elif board[r][c + i] == OPPONENT:
+                elif board[r][c + i] == MIN_PLAYER:
                     opponent_count += 1
                 else:
                     empty_positions.append((r, c + i))
@@ -276,9 +287,9 @@ def evaluate_vertical(board, turn):
             empty_positions = []
 
             for i in range(4):
-                if board[r + i][c] == AI_PLAYER:
+                if board[r + i][c] == MAX_PLAYER:
                     player_count += 1
-                elif board[r + i][c] == OPPONENT:
+                elif board[r + i][c] == MIN_PLAYER:
                     opponent_count += 1
                 else:
                     empty_positions.append((r + i, c))
@@ -302,9 +313,9 @@ def evaluate_diagonal(board, turn):
             empty_positions = []
 
             for i in range(4):
-                if board[r + i][c + i] == AI_PLAYER:
+                if board[r + i][c + i] == MAX_PLAYER:
                     player_count += 1
-                elif board[r + i][c + i] == OPPONENT:
+                elif board[r + i][c + i] == MIN_PLAYER:
                     opponent_count += 1
                 else:
                     empty_positions.append((r + i, c + i))
@@ -328,9 +339,9 @@ def evaluate_reverse_diagonal(board, turn):
             empty_positions = []
 
             for i in range(4):
-                if board[r - i][c + i] == AI_PLAYER:
+                if board[r - i][c + i] == MAX_PLAYER:
                     player_count += 1
-                elif board[r - i][c + i] == OPPONENT:
+                elif board[r - i][c + i] == MIN_PLAYER:
                     opponent_count += 1
                 else:
                     empty_positions.append((r - i, c + i))
@@ -373,31 +384,15 @@ def get_next_open_row(board, col):
 
 
 def get_utility_availability(board, turn, empty_positions, player_count, opponent_count):
-    # curr_score = 0  # Used by the previous implementation below.
+    curr_score = 0
+    availability_bonus = 0
+    bonus_added = False
+
     if player_count > 0 and opponent_count == 0:
         availability_bonus = 30
     elif opponent_count > 0 and player_count == 0:
         availability_bonus = -30
-    else:
-        return 0
 
-    # Previous implementation (order-dependent):
-    # bonus_added = False
-    # for row, col in empty_positions:
-    #     next_available_row = get_next_open_row(board, col)
-    #     if next_available_row is None:
-    #         continue
-    #
-    #     moves_until_open = max(0, next_available_row - row)
-    #     curr_turn = turn if moves_until_open % 2 == 0 else turn ^ 1
-    #     if curr_turn == AI_PLAYER and not bonus_added:
-    #         bonus_added = True
-    #         curr_score += availability_bonus / (moves_until_open + 1)
-    # return curr_score
-
-    # Select the best reachable square so the score does not depend on
-    # the order in which horizontal and diagonal windows are traversed.
-    best_bonus = 0
     for row, col in empty_positions:
         next_available_row = get_next_open_row(board, col)
         if next_available_row is None:
@@ -405,17 +400,10 @@ def get_utility_availability(board, turn, empty_positions, player_count, opponen
 
         moves_until_open = max(0, next_available_row - row)
         curr_turn = turn if moves_until_open % 2 == 0 else turn ^ 1
-        if curr_turn != AI_PLAYER:
-            continue
-
-        bonus = availability_bonus / (moves_until_open + 1)
-        # Keep one availability bonus per window, using the strongest
-        # opportunity for the player represented by availability_bonus.
-        if availability_bonus > 0:
-            best_bonus = max(best_bonus, bonus)
-        else:
-            best_bonus = min(best_bonus, bonus)
-    return best_bonus
+        if curr_turn == MAX_PLAYER and not bonus_added:
+            bonus_added = True
+            curr_score += availability_bonus / (moves_until_open + 1)
+    return curr_score
 
 
 def get_utility_blocking(board, turn, empty_positions, player_count, opponent_count):
@@ -430,12 +418,13 @@ def get_utility_blocking(board, turn, empty_positions, player_count, opponent_co
 
         moves_until_open = max(0, next_available_row - row)
         curr_turn = turn if moves_until_open % 2 == 0 else (turn ^ 1)
-        if curr_turn == AI_PLAYER:
+        if curr_turn == MAX_PLAYER:
             curr_score += 100
         else:
             curr_score -= 100
     return curr_score
 
+# End of evaluation function components
 
 # This is a function to simulate the game for human player
 #     here we take the input from the user and play it on the board
@@ -452,53 +441,18 @@ def human_player(current_node, board, turn, level, col):
     next_turn = turn ^ 1
     return TreeNode(board_cpy, current_node, next_turn, next_turn)
 
-
-def swap_players(board):
-    return [
-        [
-            OPPONENT if cell == AI_PLAYER
-            else AI_PLAYER if cell == OPPONENT
-            else cell
-            for cell in row
-        ]
-        for row in board
-    ]
+# Checks which player to maximize for in ai vs. ai
+def expectimax_player_for_turn(
+    board,
+    turn,
+    ai_player_depth=AI_PLAYER_DEPTH,
+    opponent_depth=OPPONENT_DEPTH,
+):
+    depth = ai_player_depth if turn == AI_PLAYER else opponent_depth
+    return expectimax_player(board, max_player=turn, depth=depth)
 
 
-def expectimax_player_for_turn(board, turn):
-    if turn == AI_PLAYER:
-        return expectimax_player(board)
-
-    swapped_result = expectimax_player(swap_players(board))
-    return TreeNode(
-        swap_players(swapped_result.state),
-        None,
-        turn,
-        turn,
-    )
-
-
-def ai_vs_ai_game(screen, SQAIZE, width, RADIUS, first_player=AI_PLAYER):
-    current_state = Board.create_board()
-    turn = first_player
-    draw_board(current_state, screen, SQAIZE, RADIUS)
-
-    while checkwin(current_state) == 2 and not checkdraw(current_state):
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                sys.exit()
-
-        current_node = expectimax_player_for_turn(current_state, turn)
-        current_state = current_node.state
-        draw_board(current_state, screen, SQAIZE, RADIUS)
-        turn = turn ^ 1
-        pygame.time.wait(250)
-
-    pygame.time.wait(3000)
-
-
-# Allow either human or AI to have first move (since starting first is an advantage)
-# For some reason this fixed the clicking issue where you had to click for the AI to make its move?
+# Allow either human or AI to have first move (this is only for human vs AI play which has been used to test the expectimax implementation and evaluation function)
 def choose_first_player(screen, width, height):
     font = pygame.font.Font(None, 42)
     prompt = font.render("Press H for human first or A for AI first", True, YELLOW)
@@ -519,6 +473,10 @@ def choose_first_player(screen, width, height):
 
 
 def game_driver(screen, SQAIZE, width, RADIUS, first_player=OPPONENT):
+    global MAX_PLAYER, MIN_PLAYER, FIRST_PLAYER
+    MAX_PLAYER = AI_PLAYER
+    MIN_PLAYER = OPPONENT
+    FIRST_PLAYER = first_player
     turn = first_player
     count = 0
     draw = 0
@@ -576,9 +534,68 @@ def draw_board(board, screen, SQAIZE, RADIUS):
     pygame.display.update()
 
 
+def expectimax_vs_expectimax_game(
+    screen,
+    SQAIZE,
+    width,
+    RADIUS,
+    first_player,
+    ai_player_depth=AI_PLAYER_DEPTH,
+    opponent_depth=OPPONENT_DEPTH,
+):
+    global FIRST_PLAYER
+    FIRST_PLAYER = first_player
+    current_state = Board.create_board()
+    turn = first_player
+    draw_board(current_state, screen, SQAIZE, RADIUS)
+
+    while checkwin(current_state) == 2 and not checkdraw(current_state):
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                sys.exit()
+
+        current_node = expectimax_player_for_turn(
+            current_state,
+            turn,
+            ai_player_depth,
+            opponent_depth,
+        )
+        current_state = current_node.state
+        draw_board(current_state, screen, SQAIZE, RADIUS)
+        turn = turn ^ 1
+        pygame.time.wait(250)
+
+    pygame.time.wait(3000)
+    print("Game over. Winner: ", "AI" if checkwin(current_state) == AI_PLAYER else "Opponent" if checkwin(current_state) == OPPONENT else "Draw")
+    
+
+def expectimax_vs_expectimax(
+    screen,
+    SQAIZE,
+    width,
+    RADIUS,
+    ai_player_depth=AI_PLAYER_DEPTH,
+    opponent_depth=OPPONENT_DEPTH,
+):
+    global MAX_PLAYER, MIN_PLAYER
+    for i in range(6):
+        starter = AI_PLAYER if i % 2 == 0 else OPPONENT
+        MAX_PLAYER = starter
+        MIN_PLAYER = OPPONENT if starter == AI_PLAYER else AI_PLAYER
+        expectimax_vs_expectimax_game(
+            screen,
+            SQAIZE,
+            width,
+            RADIUS,
+            starter,
+            ai_player_depth,
+            opponent_depth,
+        )
+
 def main():
+    global MAX_PLAYER, MIN_PLAYER
     # Set as True for expectimax AI vs expectimax AI, or False for human vs expectimax AI
-    RUN_AI_SELF_PLAY = False
+    RUN_AI_SELF_PLAY = True
     pygame.init()
     SQAIZE = 100
     width = Cols * SQAIZE
@@ -588,8 +605,19 @@ def main():
     screen = pygame.display.set_mode(size)
     pygame.display.update()
     if RUN_AI_SELF_PLAY:
-        ai_vs_ai_game(screen, SQAIZE, width, RADIUS)
+        expectimax_vs_expectimax(
+            screen,
+            SQAIZE,
+            width,
+            RADIUS,
+            ai_player_depth=2,
+            opponent_depth=4,
+        )
+            
+    # runs game for human to play AI
     else:
+        MAX_PLAYER = AI_PLAYER
+        MIN_PLAYER = OPPONENT
         first_player = choose_first_player(screen, width, height)
         game_driver(screen, SQAIZE, width, RADIUS, first_player)
 
