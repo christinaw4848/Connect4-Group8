@@ -1,5 +1,6 @@
 #Necessary imports
 import copy
+import time
 from math import inf
 import Board
 
@@ -10,6 +11,8 @@ Depth_Limit = 4
 Alpha_Beta_Player = -1
 Opponent = -1
 
+#STATISTICS PER AGENT
+Statistics_Alpha_Beta ={}
 
 # ******** ALPHA BETA ALGORITHM **********
 
@@ -32,14 +35,44 @@ class TreeNode:
         # Column used to reach node
         self.column = column
 
+#setter for statistics
+def set_alpha_beta_stats():
+    #dictionary to keep track of stats in every run (for Json later)
+    stats = {
+        "nodes_visited": 0,
+        "pruned_nodes": 0,
+        "cutoffs": 0,
+        "max_depth_reached": 0,
+        "search_runtime": 0.0
+    }
+
+    return stats
+
+#getter for statistics
+def get_alpha_beta_stats():
+    return Statistics_Alpha_Beta
+
 def set_player_opponent(player):
      global Alpha_Beta_Player, Opponent
      Alpha_Beta_Player = player
      Opponent = (Alpha_Beta_Player+1)%2
 
+def set_max_depth(depth):
+     global Depth_Limit
+     Depth_Limit = depth
+
+
+
 def alpha_beta(node, depth, alpha, beta):
 
     # There is no leaf node! Only min and max. A "leaf" is when a win or a loss happens or tie or when max depth is reached
+
+    #Keep track of statistics (+1 for every node visited)
+    Statistics_Alpha_Beta["nodes_visited"] += 1
+    #Keep track of statistics (CURRENT max depth reached, not necessisarily max depth)
+    if Statistics_Alpha_Beta["max_depth_reached"] < depth:
+        Statistics_Alpha_Beta["max_depth_reached"] = depth
+    
 
     #Check if anyone has one, if tie, or if keep going
     check_terminal = Board.final_move_better(node.board,Alpha_Beta_Player)
@@ -89,6 +122,12 @@ def alpha_beta(node, depth, alpha, beta):
 
             #if alpha is greater than or equal to beta (a>=b) then CUTOFF
             if alpha >= beta:
+
+                #Increase num of cutoffs for stats
+                Statistics_Alpha_Beta["cutoffs"] += 1
+                #Get num of pruned nodes for stats
+                Statistics_Alpha_Beta["pruned_nodes"] += (len(node.children) - node.children.index(child) - 1)
+
                 #return the largest value for MAX (fail-soft returns)
                 return currMax
 
@@ -117,6 +156,12 @@ def alpha_beta(node, depth, alpha, beta):
 
             #if alpha is greater than or equal to beta (a>=b) then CUTOFF
             if alpha >= beta:
+
+                #Increase num of cutoffs for stats
+                Statistics_Alpha_Beta["cutoffs"] += 1
+                #Get num of pruned nodes for stats
+                Statistics_Alpha_Beta["pruned_nodes"] += (len(node.children) - node.children.index(child) - 1)
+
                 #return the smallest value for MIN (fail-soft returns)
                 return currMin
 
@@ -128,6 +173,13 @@ def choose_move_alpha_beta(board,player):
 
     #Set the opponent and player
     set_player_opponent(player)
+
+    #set the alpha beta stats
+    global Statistics_Alpha_Beta
+    Statistics_Alpha_Beta = set_alpha_beta_stats()
+
+    #Set a counter for move time
+    start_time = time.perf_counter()
 
     #check if game has ended
     check_end = Board.final_move_better(board,player)
@@ -157,6 +209,9 @@ def choose_move_alpha_beta(board,player):
                 #set that as the new best utility, and save the column in which that move is made
                 best_utility = child_utility
                 col_best_move= child.column
+
+        #before returning move, keep track of searching runtime (how long it took to make the move)
+        Statistics_Alpha_Beta["search_runtime"] = (time.perf_counter() - start_time)
 
         #return the best move for Alpha-Beta is make!     
         return col_best_move
@@ -195,7 +250,26 @@ def make_move_child_board(board, col, turn):
     #Return the child board after making the move
     return child_board
 
+# MCTS uses boards, AlphaBeta uses columns. Standardize: just get the board with the best move.
+def move_board_alpha_beta (board,player,depth):
 
+    #Set the max depth
+    set_max_depth(depth)
+
+    #find the column for the best move
+    best_move_column = choose_move_alpha_beta(board, player)
+
+    # copy the original board to return
+    new_board = copy.deepcopy(board)
+
+    # find the next available spot in the column (open row)
+    best_move_row = Board.get_next_open_row(new_board, best_move_column)
+
+    # play the best move (i.e. put the piece in the best place in the new board)
+    new_board[best_move_row][best_move_column] = player
+
+    # return board for MCTS
+    return new_board
 
 # ******** EVALUATION FUNCTION **********
 
