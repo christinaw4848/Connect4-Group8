@@ -33,18 +33,14 @@ import math
 
 from ucimlrepo import fetch_ucirepo 
   
-# fetch dataset 
+# fetch dataset from https://archive.ics.uci.edu/dataset/26/connect+4
 connect_4 = fetch_ucirepo(id=26) 
   
 # data (as pandas dataframes) 
 X = connect_4.data.features 
 y = connect_4.data.targets 
-  
-# metadata 
-print(connect_4.metadata) 
-  
-# variable information 
-print(connect_4.variables) 
+
+DATASET_LOOKUP = None
 
 
 
@@ -125,25 +121,26 @@ def GetNeighbourMoves(parent_node, level):
         if board_cpy[0][i] == 2:
             for j in range(Rows):
                 if board_cpy[Rows-j-1][i] == 2:
-                    board_cpy[Rows-j-1][i] = level ^ 1
+                    board_cpy[Rows-j-1][i] = level
                     child_nodes.append(board_cpy)
                     break
     return child_nodes
 
 
-# expectimax implementation here
+# expectimax implementation
 AI_PLAYER = 0
 OPPONENT = 1 # human, other AI?
 SEARCH_DEPTH = 4
+FIRST_PLAYER = OPPONENT
 def expectimax_player(board):
-    root = TreeNode(board, None, OPPONENT, OPPONENT)
+    root = TreeNode(board, None, AI_PLAYER, AI_PLAYER)
     if (checkwin(board) != 2 or checkdraw(board) or not root.Poss_Child):
         return root
 
     best_child = root.Poss_Child[0]
     best_value = -math.inf
     for child_board in root.Poss_Child:
-        child = TreeNode(child_board, root, AI_PLAYER, AI_PLAYER)
+        child = TreeNode(child_board, root, OPPONENT, OPPONENT)
         value = expectimax(child, child_board, SEARCH_DEPTH - 1)
         if (value > best_value):
             best_value = value
@@ -158,29 +155,59 @@ def expectimax(node, board, depth = SEARCH_DEPTH):
     if (winner == OPPONENT):
         return -100000
     if (depth == 0):
-        return evaluation_function(board)
-    else:
-        node.turn = AI_PLAYER if node.turn == OPPONENT else OPPONENT
-        if (node.turn == AI_PLAYER):
-            best_value = -math.inf
-            for child in node.Poss_Child:
-                child_node = TreeNode(child, node, OPPONENT, OPPONENT)
-                value = expectimax(child_node, child, depth - 1)
-                best_value = max(best_value, value)
-            return best_value
-        else:
-            total_value = 0
-            for child in node.Poss_Child:
-                child_node = TreeNode(child, node, AI_PLAYER, AI_PLAYER)
-                value = expectimax(child_node, child, depth - 1)
-                total_value += value
-            return total_value / len(node.Poss_Child) if node.Poss_Child else 0
+        return evaluation_function(board, node.turn)
+
+    if (node.turn == AI_PLAYER):
+        best_value = -math.inf
+        for child in node.Poss_Child:
+            child_node = TreeNode(child, node, OPPONENT, OPPONENT)
+            value = expectimax(child_node, child, depth - 1)
+            best_value = max(best_value, value)
+        return best_value
+
+    total_value = 0
+    for child in node.Poss_Child:
+        child_node = TreeNode(child, node, AI_PLAYER, AI_PLAYER)
+        value = expectimax(child_node, child, depth - 1)
+        total_value += value
+    return total_value / len(node.Poss_Child) if node.Poss_Child else 0
         
 
 def plys(board):
     return sum(1 for row in board for cell in row if cell != 2)
 
-def evaluation_function(board):
+# Creates a lookup dictionary for dataset positions and corresponding outcomes
+def get_dataset_lookup():
+    global DATASET_LOOKUP
+
+    if DATASET_LOOKUP is None:
+        DATASET_LOOKUP = {}
+        outcomes = y.iloc[:, 0]
+
+        for position, outcome in zip(X.itertuples(index=False, name=None), outcomes):
+            DATASET_LOOKUP[tuple(str(value).lower() for value in position)] = str(outcome).lower()
+
+    return DATASET_LOOKUP
+
+# Converts board state to dataset key for lookup
+def board_to_dataset_key(board, first_player):
+    position = []
+
+    for col in range(Cols):
+        for uci_row in range(1, Rows + 1):
+            piece = board[Rows - uci_row][col]
+
+            if piece == 2:
+                position.append("b")
+            elif piece == first_player:
+                position.append("x")
+            else:
+                position.append("o")
+
+    return tuple(position)
+
+
+def evaluation_function(board, turn=AI_PLAYER):
     winner = checkwin(board)
     if winner == AI_PLAYER:
         return 100000
@@ -188,41 +215,222 @@ def evaluation_function(board):
         return -100000
 
     if plys(board) == 8:
-        # do evaluation with datasest
-        pass
+        key = board_to_dataset_key(board, FIRST_PLAYER)
+        outcome = get_dataset_lookup().get(key)
 
-    #evaluation function otherwise
-    # centre positions, small values
+        if outcome is not None:
+            first_player_is_ai = FIRST_PLAYER == AI_PLAYER
 
-    #evaluate horizontal, vertical, diagonal lines for both players:
-    # four in a row: largest value
-    # three in a row WITH empty space to add another one
-    # two in a row
-    # one in a row
+            if outcome == "win":
+                return 100000 if first_player_is_ai else -100000
+            if outcome == "loss":
+                return -100000 if first_player_is_ai else 100000
+            if outcome == "draw":
+                return 0
 
-    score = 0;
+    return evaluation_board(board, turn)
+
+
+def evaluation_board(board, turn):
+    return (
+        evaluate_horizontal(board, turn)
+        + evaluate_vertical(board, turn)
+        + evaluate_diagonal(board, turn)
+        + evaluate_reverse_diagonal(board, turn)
+    )
+
+
+def evaluate_horizontal(board, turn):
+    curr_score = 0
+    for r in range(Rows):
+        for c in range(Cols - 3):
+            player_count = 0
+            opponent_count = 0
+            empty_positions = []
+
+            for i in range(4):
+                if board[r][c + i] == AI_PLAYER:
+                    player_count += 1
+                elif board[r][c + i] == OPPONENT:
+                    opponent_count += 1
+                else:
+                    empty_positions.append((r, c + i))
+
+            curr_score += get_utility_piece(player_count, opponent_count)
+            curr_score += get_utility_availability(
+                board, turn, empty_positions, player_count, opponent_count
+            )
+            curr_score += get_utility_blocking(
+                board, turn, empty_positions, player_count, opponent_count
+            )
+    return curr_score
+
+
+def evaluate_vertical(board, turn):
+    curr_score = 0
+    for r in range(Rows - 3):
+        for c in range(Cols):
+            player_count = 0
+            opponent_count = 0
+            empty_positions = []
+
+            for i in range(4):
+                if board[r + i][c] == AI_PLAYER:
+                    player_count += 1
+                elif board[r + i][c] == OPPONENT:
+                    opponent_count += 1
+                else:
+                    empty_positions.append((r + i, c))
+
+            curr_score += get_utility_piece(player_count, opponent_count)
+            curr_score += get_utility_availability(
+                board, turn, empty_positions, player_count, opponent_count
+            )
+            curr_score += get_utility_blocking(
+                board, turn, empty_positions, player_count, opponent_count
+            )
+    return curr_score
+
+
+def evaluate_diagonal(board, turn):
+    curr_score = 0
+    for r in range(Rows - 3):
+        for c in range(Cols - 3):
+            player_count = 0
+            opponent_count = 0
+            empty_positions = []
+
+            for i in range(4):
+                if board[r + i][c + i] == AI_PLAYER:
+                    player_count += 1
+                elif board[r + i][c + i] == OPPONENT:
+                    opponent_count += 1
+                else:
+                    empty_positions.append((r + i, c + i))
+
+            curr_score += get_utility_piece(player_count, opponent_count)
+            curr_score += get_utility_availability(
+                board, turn, empty_positions, player_count, opponent_count
+            )
+            curr_score += get_utility_blocking(
+                board, turn, empty_positions, player_count, opponent_count
+            )
+    return curr_score
+
+
+def evaluate_reverse_diagonal(board, turn):
+    curr_score = 0
+    for r in range(3, Rows):
+        for c in range(Cols - 3):
+            player_count = 0
+            opponent_count = 0
+            empty_positions = []
+
+            for i in range(4):
+                if board[r - i][c + i] == AI_PLAYER:
+                    player_count += 1
+                elif board[r - i][c + i] == OPPONENT:
+                    opponent_count += 1
+                else:
+                    empty_positions.append((r - i, c + i))
+
+            curr_score += get_utility_piece(player_count, opponent_count)
+            curr_score += get_utility_availability(
+                board, turn, empty_positions, player_count, opponent_count
+            )
+            curr_score += get_utility_blocking(
+                board, turn, empty_positions, player_count, opponent_count
+            )
+    return curr_score
+
+
+def get_utility_piece(player_count, opponent_count):
+    if player_count == 4 and opponent_count == 0:
+        return 100000
+    if player_count == 3 and opponent_count == 0:
+        return 50
+    if player_count == 2 and opponent_count == 0:
+        return 10
+    if player_count == 1 and opponent_count == 0:
+        return 2
+    if player_count == 0 and opponent_count == 1:
+        return -2
+    if player_count == 0 and opponent_count == 2:
+        return -10
+    if player_count == 0 and opponent_count == 3:
+        return -50
+    if player_count == 0 and opponent_count == 4:
+        return -100000
     return 0
+
+
+def get_next_open_row(board, col):
+    for row in range(Rows - 1, -1, -1):
+        if board[row][col] == 2:
+            return row
+    return None
+
+
+def get_utility_availability(board, turn, empty_positions, player_count, opponent_count):
+    curr_score = 0
+    if player_count > 0 and opponent_count == 0:
+        availability_bonus = 30
+    elif opponent_count > 0 and player_count == 0:
+        availability_bonus = -30
+    else:
+        return 0
+
+    bonus_added = False
+    for row, col in empty_positions:
+        next_available_row = get_next_open_row(board, col)
+        if next_available_row is None:
+            continue
+
+        moves_until_open = max(0, next_available_row - row)
+        curr_turn = turn if moves_until_open % 2 == 0 else (turn ^ 1)
+        if curr_turn == AI_PLAYER and not bonus_added:
+            bonus_added = True
+            curr_score += availability_bonus / (moves_until_open + 1)
+    return curr_score
+
+
+def get_utility_blocking(board, turn, empty_positions, player_count, opponent_count):
+    if opponent_count != 3 or player_count != 0:
+        return 0
+
+    curr_score = 0
+    for row, col in empty_positions:
+        next_available_row = get_next_open_row(board, col)
+        if next_available_row is None:
+            continue
+
+        moves_until_open = max(0, next_available_row - row)
+        curr_turn = turn if moves_until_open % 2 == 0 else (turn ^ 1)
+        if curr_turn == AI_PLAYER:
+            curr_score += 100
+        else:
+            curr_score -= 100
+    return curr_score
 
 
 # This is a function to simulate the game for human player
 #     here we take the input from the user and play it on the board
 def human_player(current_node, board, turn, level, col):
-    # printstate(board)
+    if col < 0 or col >= Cols or board[0][col] != 2:
+        return current_node
+
     board_cpy = copy.deepcopy(board)
-    # printstate(board_cpy)
-    i = 0
-    while board_cpy[i][col] == 2 and i < Rows-1:
-        i += 1
-    if board_cpy[i][col] != 2:
-        i -= 1
-    board_cpy[i][col] = turn ^ 1
-    board = board_cpy
-    # printstate(board)
-    return TreeNode(board, current_node, turn ^ 1, level ^ 1)
+    for row in range(Rows - 1, -1, -1):
+        if board_cpy[row][col] == 2:
+            board_cpy[row][col] = turn
+            break
+
+    next_turn = turn ^ 1
+    return TreeNode(board_cpy, current_node, next_turn, next_turn)
 
 # must modify this for expectimax
 def game_driver(screen, SQAIZE, width, RADIUS):
-    turn = 0
+    turn = OPPONENT
     count = 0
     draw = 0
     winner2 = 0
@@ -231,9 +439,10 @@ def game_driver(screen, SQAIZE, width, RADIUS):
 
     # qtable = pickle.load(gzip.open(os.path.dirname(os.path.realpath(__file__))+"/qplay.dat.gz", "rb"))
     board = Board.create_board()
-    current_node = TreeNode(board, None, 0, 0)
+    current_node = TreeNode(board, None, OPPONENT, OPPONENT)
     current_state = current_node.state
     lastmove = 0
+    draw_board(current_state, screen, SQAIZE, RADIUS)
     while checkwin(current_state) == 2 and not checkdraw(current_state):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -241,25 +450,23 @@ def game_driver(screen, SQAIZE, width, RADIUS):
             if event.type == pygame.MOUSEMOTION:
                 pygame.draw.rect(screen, BLACK, (0, 0, width, SQAIZE))
                 px = event.pos[0]
-                if turn == 0:
+                if turn == OPPONENT:
                     pygame.draw.circle(screen, RED, (px, int(SQAIZE/2)), RADIUS)
                 else:
                     pygame.draw.circle(screen, YELLOW, (px, int(SQAIZE/2)), RADIUS)
             pygame.display.update()
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if turn == 0:
+                if turn == OPPONENT:
                     px = event.pos[0]
                     col = int(math.floor(px/SQAIZE))
                     current_node = human_player(current_node, current_state, turn, current_node.level, col)
+                    if current_node.state == current_state:
+                        continue
                     current_state = current_node.state
                     lastmove = 1
                 else:
-                    px = event.pos[0]
-                    col = int(math.floor(px / SQAIZE))
-                    # current_node = mcts_n(current_node, 200)
                     current_node = expectimax_player(current_state)
                     current_state = current_node.state
-                    # printstate(current_state)
                     lastmove = 0
                 turn = turn ^ 1
                 draw_board(current_state, screen, SQAIZE, RADIUS)
