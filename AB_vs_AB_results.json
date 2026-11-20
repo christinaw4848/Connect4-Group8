@@ -1,176 +1,200 @@
 [
     {
-        "player_1": {
-            "depth": 2,
-            "moves": 16,
-            "nodes_visited": 471,
-            "pruned_nodes": 168,
-            "cutoffs": 49,
-            "total_search_runtime": 0.04069650103338063,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 29.4375,
-            "average_runtime_per_move": 0.0025435313145862892
+        "configuration": {
+            "agent_1": "Alpha-Beta",
+            "agent_metric_1": 2,
+            "agent_2": "Alpha-Beta",
+            "agent_metric_2": 2,
+            "games_played": 6
         },
-        "player_2": {
-            "depth": 2,
-            "moves": 15,
-            "nodes_visited": 454,
-            "pruned_nodes": 157,
-            "cutoffs": 41,
-            "total_search_runtime": 0.04013133328408003,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 30.266666666666666,
-            "average_runtime_per_move": 0.0026754222189386686
+        "agent_1": {
+            "wins": 3,
+            "losses": 3,
+            "draws": 0,
+            "win_rate": 50.0,
+            "average_runtime": 0.04416194499935955,
+            "average_plies": 15.5,
+            "total_runtime": 0.2649716699961573,
+            "total_plies": 93
         },
-        "starting_player": "player_1",
-        "winner": "player_1",
-        "draw": false,
-        "total_moves": 31,
-        "game_duration": -1793908321.3021202
+        "agent_2": {
+            "wins": 3,
+            "losses": 3,
+            "draws": 0,
+            "win_rate": 50.0,
+            "average_runtime": 0.044125915970653296,
+            "average_plies": 15.5,
+            "total_runtime": 0.2647554958239198,
+            "total_plies": 93
+        },
+        "starting_position": {
+            "first_player_wins": 6,
+            "first_player_win_rate": 100.0
+        }
     },
     {
-        "player_1": {
-            "depth": 2,
-            "moves": 15,
-            "nodes_visited": 454,
-            "pruned_nodes": 157,
-            "cutoffs": 41,
-            "total_search_runtime": 0.039867958752438426,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 30.266666666666666,
-            "average_runtime_per_move": 0.0026578639168292283
+        "configuration": {
+            "agent_1": "Alpha-Beta",
+            "agent_metric_1": 2,
+            "agent_2": "Alpha-Beta",
+            "agent_metric_2": 4,
+            "games_played": 6
         },
-        "player_2": {
-            "depth": 2,
-            "moves": 16,
-            "nodes_visited": 471,
-            "pruned_nodes": 168,
-            "cutoffs": 49,
-            "total_search_runtime": 0.04132095747627318,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 29.4375,
-            "average_runtime_per_move": 0.0025825598422670737
+        "agent_1": {
+            "wins": 3,
+            "losses": 3,
+            "draws": 0,
+            "win_rate": 50.0,
+            "average_runtime": 0.04976270157688608,
+            "average_plies": 18.0,
+            "total_runtime": 0.29857620946131647,
+            "total_plies": 108
         },
-        "starting_player": "player_1",
-        "winner": "player_2",
-        "draw": false,
-        "total_moves": 31,
-        "game_duration": -1793908321.3016355
+        "agent_2": {
+            "wins": 3,
+            "losses": 3,
+            "draws": 0,
+            "win_rate": 50.0,
+            "average_runtime": 0.8076111387150983,
+            "average_plies": 18.0,
+            "total_runtime": 4.84566683229059,
+            "total_plies": 108
+        },
+        "starting_position": {
+            "first_player_wins": 6,
+            "first_player_win_rate": 100.0
+        }
     },
     {
-        "player_1": {
-            "depth": 2,
-            "moves": 16,
-            "nodes_visited": 471,
-            "pruned_nodes": 168,
-            "cutoffs": 49,
-            "total_search_runtime": 0.040909667732194066,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 29.4375,
-            "average_runtime_per_move": 0.002556854233262129
+        "configuration": {
+            "agent_1": "Alpha-Beta",
+            "agent_metric_1": 2,
+            "agent_2": "Alpha-Beta",
+            "agent_metric_2": 6,
+            "games_played": 6
         },
-        "player_2": {
-            "depth": 2,
-            "moves": 15,
-            "nodes_visited": 454,
-            "pruned_nodes": 157,
-            "cutoffs": 41,
-            "total_search_runtime": 0.038650458911433816,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 30.266666666666666,
-            "average_runtime_per_move": 0.0025766972607622544
+        "agent_1": {
+            "wins": 0,
+            "losses": 6,
+            "draws": 0,
+            "win_rate": 0.0,
+            "average_runtime": 0.0328033685994645,
+            "average_plies": 11.0,
+            "total_runtime": 0.19682021159678698,
+            "total_plies": 66
         },
-        "starting_player": "player_1",
-        "winner": "player_1",
-        "draw": false,
-        "total_moves": 31,
-        "game_duration": -1793908321.303401
+        "agent_2": {
+            "wins": 6,
+            "losses": 0,
+            "draws": 0,
+            "win_rate": 100.0,
+            "average_runtime": 8.680745326913893,
+            "average_plies": 11.5,
+            "total_runtime": 52.08447196148336,
+            "total_plies": 69
+        },
+        "starting_position": {
+            "first_player_wins": 3,
+            "first_player_win_rate": 50.0
+        }
     },
     {
-        "player_1": {
-            "depth": 2,
-            "moves": 15,
-            "nodes_visited": 454,
-            "pruned_nodes": 157,
-            "cutoffs": 41,
-            "total_search_runtime": 0.03849020996131003,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 30.266666666666666,
-            "average_runtime_per_move": 0.0025660139974206684
+        "configuration": {
+            "agent_1": "Alpha-Beta",
+            "agent_metric_1": 4,
+            "agent_2": "Alpha-Beta",
+            "agent_metric_2": 4,
+            "games_played": 6
         },
-        "player_2": {
-            "depth": 2,
-            "moves": 16,
-            "nodes_visited": 471,
-            "pruned_nodes": 168,
-            "cutoffs": 49,
-            "total_search_runtime": 0.039953956846147776,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 29.4375,
-            "average_runtime_per_move": 0.002497122302884236
+        "agent_1": {
+            "wins": 0,
+            "losses": 0,
+            "draws": 6,
+            "win_rate": 0.0,
+            "average_runtime": 0.7084302719061574,
+            "average_plies": 21.0,
+            "total_runtime": 4.250581631436944,
+            "total_plies": 126
         },
-        "starting_player": "player_1",
-        "winner": "player_2",
-        "draw": false,
-        "total_moves": 31,
-        "game_duration": -1793908321.3045666
+        "agent_2": {
+            "wins": 0,
+            "losses": 0,
+            "draws": 6,
+            "win_rate": 0.0,
+            "average_runtime": 0.7015373196918517,
+            "average_plies": 21.0,
+            "total_runtime": 4.20922391815111,
+            "total_plies": 126
+        },
+        "starting_position": {
+            "first_player_wins": 0,
+            "first_player_win_rate": 0.0
+        }
     },
     {
-        "player_1": {
-            "depth": 2,
-            "moves": 16,
-            "nodes_visited": 471,
-            "pruned_nodes": 168,
-            "cutoffs": 49,
-            "total_search_runtime": 0.04076129198074341,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 29.4375,
-            "average_runtime_per_move": 0.002547580748796463
+        "configuration": {
+            "agent_1": "Alpha-Beta",
+            "agent_metric_1": 4,
+            "agent_2": "Alpha-Beta",
+            "agent_metric_2": 6,
+            "games_played": 6
         },
-        "player_2": {
-            "depth": 2,
-            "moves": 15,
-            "nodes_visited": 454,
-            "pruned_nodes": 157,
-            "cutoffs": 41,
-            "total_search_runtime": 0.03989854035899043,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 30.266666666666666,
-            "average_runtime_per_move": 0.002659902690599362
+        "agent_1": {
+            "wins": 3,
+            "losses": 0,
+            "draws": 3,
+            "win_rate": 50.0,
+            "average_runtime": 0.7101559716975316,
+            "average_plies": 20.5,
+            "total_runtime": 4.26093583018519,
+            "total_plies": 123
         },
-        "starting_player": "player_1",
-        "winner": "player_1",
-        "draw": false,
-        "total_moves": 31,
-        "game_duration": -1793908321.3023098
+        "agent_2": {
+            "wins": 0,
+            "losses": 3,
+            "draws": 3,
+            "win_rate": 0.0,
+            "average_runtime": 10.754947952150056,
+            "average_plies": 20.0,
+            "total_runtime": 64.52968771290034,
+            "total_plies": 120
+        },
+        "starting_position": {
+            "first_player_wins": 3,
+            "first_player_win_rate": 50.0
+        }
     },
     {
-        "player_1": {
-            "depth": 2,
-            "moves": 15,
-            "nodes_visited": 454,
-            "pruned_nodes": 157,
-            "cutoffs": 41,
-            "total_search_runtime": 0.039057082729414105,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 30.266666666666666,
-            "average_runtime_per_move": 0.0026038055152942737
+        "configuration": {
+            "agent_1": "Alpha-Beta",
+            "agent_metric_1": 6,
+            "agent_2": "Alpha-Beta",
+            "agent_metric_2": 6,
+            "games_played": 6
         },
-        "player_2": {
-            "depth": 2,
-            "moves": 16,
-            "nodes_visited": 471,
-            "pruned_nodes": 168,
-            "cutoffs": 49,
-            "total_search_runtime": 0.04355924925766885,
-            "max_depth_reached": 2,
-            "average_nodes_per_move": 29.4375,
-            "average_runtime_per_move": 0.0027224530786043033
+        "agent_1": {
+            "wins": 3,
+            "losses": 3,
+            "draws": 0,
+            "win_rate": 50.0,
+            "average_runtime": 9.301673271305239,
+            "average_plies": 19.5,
+            "total_runtime": 55.81003962783143,
+            "total_plies": 117
         },
-        "starting_player": "player_1",
-        "winner": "player_2",
-        "draw": false,
-        "total_moves": 31,
-        "game_duration": -1793908321.300343
+        "agent_2": {
+            "wins": 3,
+            "losses": 3,
+            "draws": 0,
+            "win_rate": 50.0,
+            "average_runtime": 9.233149603901742,
+            "average_plies": 19.5,
+            "total_runtime": 55.39889762341045,
+            "total_plies": 117
+        },
+        "starting_position": {
+            "first_player_wins": 6,
+            "first_player_win_rate": 100.0
+        }
     }
 ]
