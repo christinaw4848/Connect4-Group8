@@ -452,6 +452,51 @@ def human_player(current_node, board, turn, level, col):
     next_turn = turn ^ 1
     return TreeNode(board_cpy, current_node, next_turn, next_turn)
 
+
+def swap_players(board):
+    return [
+        [
+            OPPONENT if cell == AI_PLAYER
+            else AI_PLAYER if cell == OPPONENT
+            else cell
+            for cell in row
+        ]
+        for row in board
+    ]
+
+
+def expectimax_player_for_turn(board, turn):
+    if turn == AI_PLAYER:
+        return expectimax_player(board)
+
+    swapped_result = expectimax_player(swap_players(board))
+    return TreeNode(
+        swap_players(swapped_result.state),
+        None,
+        turn,
+        turn,
+    )
+
+
+def ai_vs_ai_game(screen, SQAIZE, width, RADIUS, first_player=AI_PLAYER):
+    current_state = Board.create_board()
+    turn = first_player
+    draw_board(current_state, screen, SQAIZE, RADIUS)
+
+    while checkwin(current_state) == 2 and not checkdraw(current_state):
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                sys.exit()
+
+        current_node = expectimax_player_for_turn(current_state, turn)
+        current_state = current_node.state
+        draw_board(current_state, screen, SQAIZE, RADIUS)
+        turn = turn ^ 1
+        pygame.time.wait(250)
+
+    pygame.time.wait(3000)
+
+
 # Allow either human or AI to have first move (since starting first is an advantage)
 # For some reason this fixed the clicking issue where you had to click for the AI to make its move?
 def choose_first_player(screen, width, height):
@@ -532,6 +577,8 @@ def draw_board(board, screen, SQAIZE, RADIUS):
 
 
 def main():
+    # Set as True for expectimax AI vs expectimax AI, or False for human vs expectimax AI
+    RUN_AI_SELF_PLAY = False
     pygame.init()
     SQAIZE = 100
     width = Cols * SQAIZE
@@ -540,8 +587,11 @@ def main():
     RADIUS = int(SQAIZE/2-3)
     screen = pygame.display.set_mode(size)
     pygame.display.update()
-    first_player = choose_first_player(screen, width, height)
-    game_driver(screen, SQAIZE, width, RADIUS, first_player)
+    if RUN_AI_SELF_PLAY:
+        ai_vs_ai_game(screen, SQAIZE, width, RADIUS)
+    else:
+        first_player = choose_first_player(screen, width, height)
+        game_driver(screen, SQAIZE, width, RADIUS, first_player)
 
 
 if __name__ == '__main__':
