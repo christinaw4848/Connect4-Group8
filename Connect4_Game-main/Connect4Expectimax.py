@@ -215,6 +215,7 @@ def evaluation_function(board, turn=AI_PLAYER):
         return -100000
 
     if plys(board) == 8:
+        print("Checking dataset for board state...")
         key = board_to_dataset_key(board, FIRST_PLAYER)
         outcome = get_dataset_lookup().get(key)
 
@@ -372,7 +373,7 @@ def get_next_open_row(board, col):
 
 
 def get_utility_availability(board, turn, empty_positions, player_count, opponent_count):
-    curr_score = 0
+    # curr_score = 0  # Used by the previous implementation below.
     if player_count > 0 and opponent_count == 0:
         availability_bonus = 30
     elif opponent_count > 0 and player_count == 0:
@@ -380,18 +381,41 @@ def get_utility_availability(board, turn, empty_positions, player_count, opponen
     else:
         return 0
 
-    bonus_added = False
+    # Previous implementation (order-dependent):
+    # bonus_added = False
+    # for row, col in empty_positions:
+    #     next_available_row = get_next_open_row(board, col)
+    #     if next_available_row is None:
+    #         continue
+    #
+    #     moves_until_open = max(0, next_available_row - row)
+    #     curr_turn = turn if moves_until_open % 2 == 0 else turn ^ 1
+    #     if curr_turn == AI_PLAYER and not bonus_added:
+    #         bonus_added = True
+    #         curr_score += availability_bonus / (moves_until_open + 1)
+    # return curr_score
+
+    # Select the best reachable square so the score does not depend on
+    # the order in which horizontal and diagonal windows are traversed.
+    best_bonus = 0
     for row, col in empty_positions:
         next_available_row = get_next_open_row(board, col)
         if next_available_row is None:
             continue
 
         moves_until_open = max(0, next_available_row - row)
-        curr_turn = turn if moves_until_open % 2 == 0 else (turn ^ 1)
-        if curr_turn == AI_PLAYER and not bonus_added:
-            bonus_added = True
-            curr_score += availability_bonus / (moves_until_open + 1)
-    return curr_score
+        curr_turn = turn if moves_until_open % 2 == 0 else turn ^ 1
+        if curr_turn != AI_PLAYER:
+            continue
+
+        bonus = availability_bonus / (moves_until_open + 1)
+        # Keep one availability bonus per window, using the strongest
+        # opportunity for the player represented by availability_bonus.
+        if availability_bonus > 0:
+            best_bonus = max(best_bonus, bonus)
+        else:
+            best_bonus = min(best_bonus, bonus)
+    return best_bonus
 
 
 def get_utility_blocking(board, turn, empty_positions, player_count, opponent_count):
@@ -428,9 +452,29 @@ def human_player(current_node, board, turn, level, col):
     next_turn = turn ^ 1
     return TreeNode(board_cpy, current_node, next_turn, next_turn)
 
-# must modify this for expectimax
-def game_driver(screen, SQAIZE, width, RADIUS):
-    turn = OPPONENT
+# Allow either human or AI to have first move (since starting first is an advantage)
+# For some reason this fixed the clicking issue where you had to click for the AI to make its move?
+def choose_first_player(screen, width, height):
+    font = pygame.font.Font(None, 42)
+    prompt = font.render("Press H for human first or A for AI first", True, YELLOW)
+    prompt_rect = prompt.get_rect(center=(width // 2, height // 2))
+    screen.fill(BLACK)
+    screen.blit(prompt, prompt_rect)
+    pygame.display.update()
+
+    while True:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                sys.exit()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_h:
+                    return OPPONENT
+                if event.key == pygame.K_a:
+                    return AI_PLAYER
+
+
+def game_driver(screen, SQAIZE, width, RADIUS, first_player=OPPONENT):
+    turn = first_player
     count = 0
     draw = 0
     winner2 = 0
@@ -439,11 +483,18 @@ def game_driver(screen, SQAIZE, width, RADIUS):
 
     # qtable = pickle.load(gzip.open(os.path.dirname(os.path.realpath(__file__))+"/qplay.dat.gz", "rb"))
     board = Board.create_board()
-    current_node = TreeNode(board, None, OPPONENT, OPPONENT)
+    current_node = TreeNode(board, None, first_player, first_player)
     current_state = current_node.state
     lastmove = 0
     draw_board(current_state, screen, SQAIZE, RADIUS)
     while checkwin(current_state) == 2 and not checkdraw(current_state):
+        if turn == AI_PLAYER:
+            current_node = expectimax_player(current_state)
+            current_state = current_node.state
+            turn = turn ^ 1
+            draw_board(current_state, screen, SQAIZE, RADIUS)
+            continue
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
@@ -456,18 +507,13 @@ def game_driver(screen, SQAIZE, width, RADIUS):
                     pygame.draw.circle(screen, YELLOW, (px, int(SQAIZE/2)), RADIUS)
             pygame.display.update()
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if turn == OPPONENT:
-                    px = event.pos[0]
-                    col = int(math.floor(px/SQAIZE))
-                    current_node = human_player(current_node, current_state, turn, current_node.level, col)
-                    if current_node.state == current_state:
-                        continue
-                    current_state = current_node.state
-                    lastmove = 1
-                else:
-                    current_node = expectimax_player(current_state)
-                    current_state = current_node.state
-                    lastmove = 0
+                px = event.pos[0]
+                col = int(math.floor(px/SQAIZE))
+                current_node = human_player(current_node, current_state, turn, current_node.level, col)
+                if current_node.state == current_state:
+                    continue
+                current_state = current_node.state
+                lastmove = 1
                 turn = turn ^ 1
                 draw_board(current_state, screen, SQAIZE, RADIUS)
     pygame.time.wait(3000)
@@ -494,7 +540,8 @@ def main():
     RADIUS = int(SQAIZE/2-3)
     screen = pygame.display.set_mode(size)
     pygame.display.update()
-    game_driver(screen, SQAIZE, width, RADIUS)
+    first_player = choose_first_player(screen, width, height)
+    game_driver(screen, SQAIZE, width, RADIUS, first_player)
 
 
 if __name__ == '__main__':
