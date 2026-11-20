@@ -1,0 +1,176 @@
+[
+    {
+        "player_1": {
+            "depth": 2,
+            "moves": 16,
+            "nodes_visited": 471,
+            "pruned_nodes": 168,
+            "cutoffs": 49,
+            "total_search_runtime": 0.04069650103338063,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 29.4375,
+            "average_runtime_per_move": 0.0025435313145862892
+        },
+        "player_2": {
+            "depth": 2,
+            "moves": 15,
+            "nodes_visited": 454,
+            "pruned_nodes": 157,
+            "cutoffs": 41,
+            "total_search_runtime": 0.04013133328408003,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 30.266666666666666,
+            "average_runtime_per_move": 0.0026754222189386686
+        },
+        "starting_player": "player_1",
+        "winner": "player_1",
+        "draw": false,
+        "total_moves": 31,
+        "game_duration": -1793908321.3021202
+    },
+    {
+        "player_1": {
+            "depth": 2,
+            "moves": 15,
+            "nodes_visited": 454,
+            "pruned_nodes": 157,
+            "cutoffs": 41,
+            "total_search_runtime": 0.039867958752438426,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 30.266666666666666,
+            "average_runtime_per_move": 0.0026578639168292283
+        },
+        "player_2": {
+            "depth": 2,
+            "moves": 16,
+            "nodes_visited": 471,
+            "pruned_nodes": 168,
+            "cutoffs": 49,
+            "total_search_runtime": 0.04132095747627318,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 29.4375,
+            "average_runtime_per_move": 0.0025825598422670737
+        },
+        "starting_player": "player_1",
+        "winner": "player_2",
+        "draw": false,
+        "total_moves": 31,
+        "game_duration": -1793908321.3016355
+    },
+    {
+        "player_1": {
+            "depth": 2,
+            "moves": 16,
+            "nodes_visited": 471,
+            "pruned_nodes": 168,
+            "cutoffs": 49,
+            "total_search_runtime": 0.040909667732194066,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 29.4375,
+            "average_runtime_per_move": 0.002556854233262129
+        },
+        "player_2": {
+            "depth": 2,
+            "moves": 15,
+            "nodes_visited": 454,
+            "pruned_nodes": 157,
+            "cutoffs": 41,
+            "total_search_runtime": 0.038650458911433816,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 30.266666666666666,
+            "average_runtime_per_move": 0.0025766972607622544
+        },
+        "starting_player": "player_1",
+        "winner": "player_1",
+        "draw": false,
+        "total_moves": 31,
+        "game_duration": -1793908321.303401
+    },
+    {
+        "player_1": {
+            "depth": 2,
+            "moves": 15,
+            "nodes_visited": 454,
+            "pruned_nodes": 157,
+            "cutoffs": 41,
+            "total_search_runtime": 0.03849020996131003,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 30.266666666666666,
+            "average_runtime_per_move": 0.0025660139974206684
+        },
+        "player_2": {
+            "depth": 2,
+            "moves": 16,
+            "nodes_visited": 471,
+            "pruned_nodes": 168,
+            "cutoffs": 49,
+            "total_search_runtime": 0.039953956846147776,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 29.4375,
+            "average_runtime_per_move": 0.002497122302884236
+        },
+        "starting_player": "player_1",
+        "winner": "player_2",
+        "draw": false,
+        "total_moves": 31,
+        "game_duration": -1793908321.3045666
+    },
+    {
+        "player_1": {
+            "depth": 2,
+            "moves": 16,
+            "nodes_visited": 471,
+            "pruned_nodes": 168,
+            "cutoffs": 49,
+            "total_search_runtime": 0.04076129198074341,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 29.4375,
+            "average_runtime_per_move": 0.002547580748796463
+        },
+        "player_2": {
+            "depth": 2,
+            "moves": 15,
+            "nodes_visited": 454,
+            "pruned_nodes": 157,
+            "cutoffs": 41,
+            "total_search_runtime": 0.03989854035899043,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 30.266666666666666,
+            "average_runtime_per_move": 0.002659902690599362
+        },
+        "starting_player": "player_1",
+        "winner": "player_1",
+        "draw": false,
+        "total_moves": 31,
+        "game_duration": -1793908321.3023098
+    },
+    {
+        "player_1": {
+            "depth": 2,
+            "moves": 15,
+            "nodes_visited": 454,
+            "pruned_nodes": 157,
+            "cutoffs": 41,
+            "total_search_runtime": 0.039057082729414105,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 30.266666666666666,
+            "average_runtime_per_move": 0.0026038055152942737
+        },
+        "player_2": {
+            "depth": 2,
+            "moves": 16,
+            "nodes_visited": 471,
+            "pruned_nodes": 168,
+            "cutoffs": 49,
+            "total_search_runtime": 0.04355924925766885,
+            "max_depth_reached": 2,
+            "average_nodes_per_move": 29.4375,
+            "average_runtime_per_move": 0.0027224530786043033
+        },
+        "starting_player": "player_1",
+        "winner": "player_2",
+        "draw": false,
+        "total_moves": 31,
+        "game_duration": -1793908321.300343
+    }
+]

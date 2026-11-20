@@ -1,81 +1,117 @@
+#necessary imports
+
+#import the agents
 import Connect4AB
 import Connect4MCTS
+
+#import the board
 import Board
+
+#import time for timer
 import time
+
+#import json cause we gonna be writing stuff to files
+import json
+
+
+#STATISTICS FOR ALPHA-BETA VS ALPHA-BETA RUNS
+AB_AB_Statistics = []
 
 # *** TESTING TIME BABYYYYY ******
 
-#Run alpha_beta VS alpha_beta, alternate turns
-def AB_vs_AB(alpha_beta_depth_1,alpha_beta_depth_2,turn):
-    print(alpha_beta_depth_1, " Vs ",alpha_beta_depth_2)
+#Saves and write Alpha-beta VS Alpha-beta configs to json files
+def save_AB_AB_statistics(filename="AB_vs_AB_results.json"):
 
-    #Does Alpha_Beta go first (0) or second (1)
-    Alpha_beta_player_1 = turn
-    #0 always goes first
-    turn = 0
+    # Writes it to the json file~
+    with open(filename, "w") as file:
+        json.dump(AB_AB_Statistics, file, indent=4)
+
+    #notify user
+    print("Statistics saved to", filename)
+
+
+#setter for statistics
+def set_stats(agent_1,metric_1,agent_2,metric_2):
+
+    #dictionary to keep track of all stats in every config (for Json later)
+    stats = {
+
+        "configuration": {
+            "agent_1": agent_1,
+            "agent_metric_1": metric_1,
+            "agent_2": agent_2,
+            "agent_metric_2": metric_2,
+            "games_played": 6
+        },
+
+        "agent_1": {
+            "wins": 0,
+            "losses": 0,
+            "draws": 0,
+            "win_rate": 0.0,
+            "average_runtime": 0.0,
+            "average_plies": 0.0,
+            "total_runtime": 0.0,
+            "total_plies": 0
+        },
+
+        "agent_2": {
+            "wins": 0,
+            "losses": 0,
+            "draws": 0,
+            "win_rate": 0.0,
+            "average_runtime": 0.0,
+            "average_plies": 0.0,
+            "total_runtime": 0.0,
+            "total_plies": 0
+        },
+
+        "starting_position": {
+            "agent_1_first_games": 0,
+            "agent_1_second_games": 0,
+            "first_player_wins": 0,
+            "first_player_win_rate": 0.0
+        }
+    }
+
+    return stats
+
+
+#Run alpha_beta VS alpha_beta, alternate turns
+def AB_vs_AB(alpha_beta_depth_1,alpha_beta_depth_2,first_player):
+
+    # Statistics for this game (currently empty, except for config)
+    curr_game_stats = set_stats("Alpha-Beta",alpha_beta_depth_1,"Alpha-Beta",alpha_beta_depth_2)
+
+    # print out the config cause this gets confusing fast
+    print("Alpha-Beta Depth ",alpha_beta_depth_1, " Vs Alpha-Beta Depth ",alpha_beta_depth_2)
 
     #make the board
     board = Board.create_board()
 
     #timer!!!
     start_time = time.time()
-
-    #notify user
-    if (Alpha_beta_player_1 == 0):
-        #Alpha_beta_1 is player 1
-        print("\n **** AB1 starts. AB1 is player 1. AB2 is player 2. *****\n")
-        
-    else:
-        #Alpha_beta_1 is player 2
-        print("\n **** AB2 starts. AB2 is player 1. AB1 is player 2. ***** \n")
-       
+    turn = 0 # keep track of who's turn it is
 
     #while continuing and not draww....
     while (Connect4MCTS.checkwin(board) == 2 and not Connect4MCTS.checkdraw(board)):
 
-        # Who's turn is ittt~
-        if turn == Alpha_beta_player_1:
-
-            # print out whos turn it is
-            #print("__AB1.  ", alpha_beta_depth_1,"____")
-
+        #If it is the first player's turn (0 means player 1 goes first, 1 means player 2 goes first)
+        if turn == first_player:
             # Alpha-Beta returns a board (with given depth)
             board = Connect4AB.move_board_alpha_beta(board, turn, alpha_beta_depth_1)
-            print(Connect4AB.get_alpha_beta_stats())
-
         else:
-
-            # print out whos turn it is
-            #print("__AB2. ", alpha_beta_depth_2,"____")
-
-            # Alpha-Beta returns a board (with given depth)
-            board = Connect4AB.move_board_alpha_beta(board, turn, alpha_beta_depth_2)
+           board = Connect4AB.move_board_alpha_beta(board, turn, alpha_beta_depth_2)
 
         # Switch turns
         turn = Board.get_turn(turn)
-
+    
 
     # Game finished!
     print("GAME OVER!")
 
-    #check who won!
-    winner = Connect4MCTS.checkwin(board)
 
-    #Is it a draw?
-    if Connect4MCTS.checkdraw(board):
-        print("DRAW!")
-    else:
-
-        #Did AB1 player
-        if(winner == Alpha_beta_player_1):
-            print("\n **** AB1 wins! *****\n")
-        else:
-            print("\n **** AB2 wins! *****\n")
-
-    # total game duration eto bleh
-    print("Game duration:", time.time() - start_time)
-
-#Run MCTS VS alpha_beta, alternate turns
+#Run MCTS VS alpha_beta, alternate turns (INCOMPLETEEEE)
 def MCTS_vs_AB(mcts_simulations,alpha_beta_depth,turn):
     
     #make the board
@@ -161,92 +197,12 @@ def main():
 
     # ***** AB  VS  AB ********* 
     for i in range(6):
-        turn = (i%2)
+        first_player = (i%2)
         #3 times each taking turn first (2,2),(2,2)
-        AB_vs_AB(2,2,turn)
-        
+        AB_vs_AB(2,2,first_player)    
     print("______________________")
+    #save_AB_AB_statistics()
 
-    for i in range(6):
-        turn = (i%2)
-        #3 times each taking turn first (2,4),(4,2)
-        AB_vs_AB(2,4,turn)
-
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        #3 times each taking turn first (2,6),(6,2)
-        AB_vs_AB(2,6,turn)
-        
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        #3 times each taking turn first (4,4),(4,4)
-        AB_vs_AB(4,4,turn)
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        #3 times each taking turn first (4,6),(6,4)
-        AB_vs_AB(4,6,turn)
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        #3 times each taking turn first (6,6),(6,6)
-        AB_vs_AB(6,6,turn)
-
-
-    # ***** AB  VS MCTS *********
-
-    # MCTS 100 simulations vs AB (2,4,6)
-    for i in range(6):
-        turn = (i%2)
-        MCTS_vs_AB(100,2,turn)
-        
-    print("______________________")
-
-    for i in range(6):
-        turn = (i%2)
-        MCTS_vs_AB(100,4,turn)
-
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        MCTS_vs_AB(100,6,turn)
-
-    # MCTS 1000 simulations vs AB (2,4,6)
-        
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        MCTS_vs_AB(1000,2,turn)
-
-        print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        MCTS_vs_AB(1000,4,turn)
-
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        MCTS_vs_AB(1000,6,turn)
-
-    # MCTS 2000 simulations vs AB (2,4,6)
-
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        MCTS_vs_AB(2000,2,turn)
-
-
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        MCTS_vs_AB(2000,4,turn)
-
-    print("______________________")
-    for i in range(6):
-        turn = (i%2)
-        MCTS_vs_AB(2000,6,turn)
 
     
 
