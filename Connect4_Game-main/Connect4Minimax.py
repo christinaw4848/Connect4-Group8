@@ -103,8 +103,8 @@ def is_full(board):
     return all(board[0][c] != EMPTY for c in range(Cols))
 
 
-# ******** EVALUATION FUNCTION **********
-
+# EVALUATION FUNCTION
+#placeholder created
 def score_window(window, player):
     # Score one group of 4 cells from `player`'s point of view.
     # Weights match the alpha-beta agent's get_utility_piece so the
