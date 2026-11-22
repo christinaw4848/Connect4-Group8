@@ -164,6 +164,8 @@ def expectimax(node, board, depth = SEARCH_DEPTH):
         return 100000
     if winner == MIN_PLAYER:
         return -100000
+    if checkdraw(board):
+        return 0
     if (depth == 0):
         return evaluation_function(board, node.turn)
 
