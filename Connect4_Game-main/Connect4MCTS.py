@@ -47,18 +47,28 @@ def human_player(current_node, board, turn, level, col):
 
 
 def mcts_n(parent_node, n):
+
+    # Copy the parent node for later.
     initial_node = copy.deepcopy(parent_node)
+
+    # Do n times
     while n > 0 and Board.checkwin(parent_node.state) == 2 and not Board.checkdraw(parent_node.state):
-        if parent_node.Poss_Child and random.uniform(0, 1) >= 0:
+        if parent_node.Poss_Child:
+
+            # If the parent has any possible children, expand into them
             parent_node = TreeNode.expansion(parent_node)
+
+            # Play out a random game
             result = TreeNode.simulation(parent_node.state, parent_node.level)
             TreeNode.update(result, parent_node)
             parent_node = initial_node
             n = n - 1
+
         else:
+
+            # Pick a new node to expand into
             parent_node = TreeNode.selection(parent_node)
 
-    parent_node = initial_node
     lists = []
     parent_node = initial_node
     for i in parent_node.children:
@@ -76,13 +86,13 @@ def mcts_n(parent_node, n):
         child = lists[0]
     else:
         child = TreeNode.TreeNode(random.choice(TreeNode.GetNeighbourMoves(initial_node.state, initial_node.level)), initial_node, initial_node.turn ^ 1, initial_node.level ^ 1)
+    
     maxscore = -10
     for i in lists:
         if i.score > maxscore:
             child = i
             maxscore = i.score
     return child
-
 
 def MCTS_vs_MCTS():
     turn = 0
@@ -120,90 +130,6 @@ def MCTS_vs_MCTS():
                 winner2 += 1
     print(time.time()-in_time)
     print("MCT40 = ", count, "Draw = ", draw, "MCT200 = ", winner2)
-
-
-
-class qlnode():
-    def __init__(self, qtable, alpha, gamma, epsilon):
-        self.epsilon = epsilon
-        self.q_table = qtable
-        self.tot_reward = 0
-        self.alpha = alpha
-        self.gamma = gamma
-
-
-gamma = 0.7
-epsilon = 0.3
-alpha = 0.8
-
-
-def q_play(parent_node):
-    next_child = TreeNode.GetNeighbourMoves(parent_node.state, parent_node.level)
-    exploit_or_not = random.uniform(0, 1)
-    last_state = parent_node.state
-    last_state_action = str(last_state)
-    #next_node = parent_node
-    if not next_child:
-        return None, None
-    else:
-        # print(epsilon)
-        if exploit_or_not < epsilon:
-            i = random.choice(next_child)
-            key = str(parent_node.state) + str(i)
-            if key not in qtable:
-                qtable[key] = 0
-            next_node = TreeNode.TreeNode(i, parent_node, parent_node.turn ^ 1, parent_node.level ^ 1)
-        else:
-            score_max = -10000000
-            for i in next_child:
-                key = str(parent_node.state) + str(i)
-                if key not in qtable:
-                    qtable[key] = 0
-                if key in qtable and qtable[key] > score_max:
-                    score_max = qtable[key]
-                    last_state_action = key
-                    last_state = i
-            next_node = TreeNode.__dict__TreeNode(last_state, parent_node, parent_node.turn ^ 1, parent_node.level ^ 1)
-        return next_node, last_state_action
-
-
-qtable = {}
-
-
-def q_update(parent_node, last_state_action):
-    score_max = -10000000
-    best_state = parent_node.state
-    next_child = TreeNode.GetNeighbourMoves(parent_node.state, parent_node.level)
-    reward = 0
-    flag = True
-    for i in next_child:
-        key = str(parent_node.state) + str(i)
-        if key not in qtable:
-            qtable[key] = 0
-        if score_max < qtable[key]:
-            best_state = i
-            score_max = qtable[key]
-        if Board.checkwin(i) == parent_node.level ^ 1:
-            reward = 100
-        elif Board.checkwin(i) == parent_node.level:
-            reward = -100
-    draw_val = Board.checkdraw(best_state)
-    win_val = Board.checkwin(best_state)
-    if flag:
-        if not draw_val:
-            reward = -1
-        elif draw_val:
-            reward = -5
-        elif win_val == parent_node.level ^ 1:
-            reward = 100
-        elif win_val == parent_node.level:
-            reward = -100
-    if last_state_action in qtable:
-        qtable[last_state_action] += alpha * (reward + gamma*score_max - qtable[last_state_action])
-    else:
-        qtable[last_state_action] = 0
-    return reward
-
 
 def game_driver(screen, SQAIZE, width, RADIUS):
     turn = 0

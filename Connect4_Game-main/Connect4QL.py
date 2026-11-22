@@ -70,7 +70,7 @@ def islegal(board,col):
 #     here we take the input from the user and play it on the board
 def human_player(current_node, board, turn, level):
     printstate(board)
-    print("Please select your  next move 1 to 6")
+    print("Please select your next move 0 to 6")
     col = int(input())
     while not islegal(board, col):
         print("that column is filled please enter another")
