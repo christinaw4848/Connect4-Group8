@@ -229,9 +229,6 @@ def calculate_config_averages(curr_stats,games_played):
     #return the updated stats with all the averages calculated
     return curr_stats
 
-
-
-    
 #Run MCTS VS alpha_beta, alternate turns (INCOMPLETEEEE AND BAD DO NOT RUN)
 def MCTS_vs_AB(mcts_simulations,alpha_beta_depth,turn):
     
@@ -320,8 +317,8 @@ def main():
     AB_vs_AB(2,4)
     AB_vs_AB(2,6)
     AB_vs_AB(4,4)
-    AB_vs_AB(4,6)
-    AB_vs_AB(6,6)
+    #AB_vs_AB(4,6)
+    #AB_vs_AB(6,6)
     
     print("______________________")
     save_statistics(AB_AB_Statistics,"AB_vs_AB_results.json")
