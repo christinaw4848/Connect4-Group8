@@ -139,9 +139,9 @@ def game_driver(screen, SQAIZE, width, RADIUS):
     num_games = 1
     in_time = time.time()
 
-    # MUST CHANGE LINK HERE
-    # Original link: C:\\Users\\agraw\\PycharmProjects\\AI-Assignment2\\20180827_final_5.dat.gz
-    qtable = pickle.load(gzip.open(os.path.dirname(os.path.realpath(__file__))+"/qplay.dat.gz", "rb"))
+    # Load the Q-table from the same folder as this script
+    qtable_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qplay.dat.gz")
+    qtable = pickle.load(gzip.open(qtable_path, "rb"))
     board = Board.create_board()
     current_node = TreeNode.TreeNode(board, None, 0, 0)
     current_state = current_node.state

@@ -1,0 +1,328 @@
+#necessary imports
+
+#import the agents
+import Connect4AB
+import Connect4MCTS
+
+#import the board
+import Board
+
+#import time for timer
+import time
+
+#import json cause we gonna be writing stuff to files
+import json
+
+
+#STATISTICS FOR ALPHA-BETA VS ALPHA-BETA RUNS
+AB_AB_Statistics = []
+
+# *** TESTING TIME BABYYYYY ******
+
+#function to save and write configs to json files
+def save_statistics(statistics,filename):
+
+    #write it to the json file
+    with open(filename, "w") as file:
+        json.dump(statistics, file, indent=4)
+
+    #notify user
+    print("Statistics saved to", filename)
+
+#setter for statistics
+def set_stats(agent_1,metric_1,agent_2,metric_2,games_played=6):
+
+    #dictionary to keep track of all stats in every config (for Json later)
+    stats = {
+
+        "configuration": {
+            "agent_1": agent_1,
+            "agent_metric_1": metric_1,
+            "agent_2": agent_2,
+            "agent_metric_2": metric_2,
+            "games_played": games_played,
+        },
+
+        "agent_1": {
+            "wins": 0,
+            "losses": 0,
+            "draws": 0,
+            "win_rate": 0.0,
+            "average_runtime": 0.0,
+            "average_plies": 0.0,
+            "total_runtime": 0.0,
+            "total_plies": 0
+        },
+
+        "agent_2": {
+            "wins": 0,
+            "losses": 0,
+            "draws": 0,
+            "win_rate": 0.0,
+            "average_runtime": 0.0,
+            "average_plies": 0.0,
+            "total_runtime": 0.0,
+            "total_plies": 0
+        },
+
+        "starting_position": {
+            "first_player_wins": 0,
+            "first_player_win_rate": 0.0
+        }
+    }
+
+    return stats
+
+#Unfinished
+def game_over_stats(winner,curr_stats):
+
+    # 3 means its a draw
+    if winner == 3:
+        print("DRAW")
+
+        #Update the stats boisss
+        curr_stats["agent_1"]["draws"] += 1
+        curr_stats["agent_2"]["draws"] += 1
+
+    #it was not a draw
+    else:
+
+        # did the first agent win?
+        if winner == 0:
+
+            #update the stats
+            curr_stats["agent_1"]["wins"] += 1
+            curr_stats["agent_2"]["losses"] += 1
+            print("Agent 1 wins!")
+
+
+        #did the second agent win
+        else:
+            #update the stats
+            curr_stats["agent_2"]["wins"] += 1
+            curr_stats["agent_1"]["losses"] += 1
+            print("Agent 2 wins!")
+
+        # did the starting player win?
+        if winner == 0:
+            curr_stats["starting_position"]["first_player_wins"] += 1
+
+
+#Run alpha_beta VS alpha_beta, alternate turns
+def AB_vs_AB(alpha_beta_depth_1,alpha_beta_depth_2):
+
+    # statistics for the current config  (currently empty, except for config)
+    curr_config_stats = set_stats("Alpha-Beta",alpha_beta_depth_1,"Alpha-Beta",alpha_beta_depth_2)
+
+    # print out the config cause this gets confusing fast
+    print("\nAlpha-Beta Depth ",alpha_beta_depth_1, " Vs Alpha-Beta Depth ",alpha_beta_depth_2)
+
+
+    # play for six games
+    for game in range(6):
+
+        # agent_1 starts (is Player 1 = 0) in games 0, 2, 4
+        # agent_2 starts (is Player 1 = 0) in games 1, 3, 5
+        agent_1_player = game % 2
+
+        #make the board
+        board = Board.create_board()
+
+        # keep track of who's turn it currently is
+        turn = 0 
+
+        #What game we at babyyyy
+        print("\nGame", game + 1)
+
+        #while continuing and not draww....
+        while (Board.final_move_better(board) == 2):
+
+            #Agent_1 is firsttt
+            if turn == agent_1_player:
+
+                # Agent_1 does a move using alpha_beta, and returns the new board
+                board = Connect4AB.move_board_alpha_beta(board, turn, alpha_beta_depth_1)
+
+                # Get the statistcs for the current move
+                move_stats = Connect4AB.get_alpha_beta_stats().copy()
+
+                # update the current agent's statistics
+                curr_config_stats["agent_1"]["total_runtime"] += move_stats["search_runtime"]
+                curr_config_stats["agent_1"]["total_plies"] += 1
+
+            #Agent_2 is firsttt
+            else:
+
+                # Agent_2 does a move using alpha_beta, and returns the new board
+                board = Connect4AB.move_board_alpha_beta(board, turn, alpha_beta_depth_2)
+
+                # Get the statistcs for the current move
+                move_stats = Connect4AB.get_alpha_beta_stats().copy()
+
+                # update the current agent's statistics
+                curr_config_stats["agent_2"]["total_runtime"] += move_stats["search_runtime"]
+                curr_config_stats["agent_2"]["total_plies"] += 1
+
+            # Switch turns
+            turn = Board.get_turn(turn)
+
+
+        #Game is now over~ Check who won!
+        winner = Board.final_move_better(board)
+
+        # 3 means its a draw
+        if winner == 3:
+            print("DRAW")
+
+            #Update the stats boisss
+            curr_config_stats["agent_1"]["draws"] += 1
+            curr_config_stats["agent_2"]["draws"] += 1
+
+        #it was not a draw
+        else:
+
+            # did the first agent win?
+            if winner == agent_1_player:
+
+                #update the stats
+                curr_config_stats["agent_1"]["wins"] += 1
+                curr_config_stats["agent_2"]["losses"] += 1
+                print("Agent 1 wins!")
+
+
+            #did the second agent win
+            else:
+                #update the stats
+                curr_config_stats["agent_2"]["wins"] += 1
+                curr_config_stats["agent_1"]["losses"] += 1
+                print("Agent 2 wins!")
+
+            # did the starting player win?
+            if winner == 0:
+                curr_config_stats["starting_position"]["first_player_wins"] += 1
+
+    #Append!
+    curr_config_stats = calculate_config_averages(curr_config_stats,6)
+    AB_AB_Statistics.append(curr_config_stats)
+
+#calculate all the configuration averages
+def calculate_config_averages(curr_stats,games_played):
+
+    #for botha agents...
+    for agent in ["agent_1", "agent_2"]:
+
+        #get the current stats of the agent
+        stats = curr_stats[agent]
+
+        # calculate win rate (#wins/ #games played x 100)
+        stats["win_rate"] = (stats["wins"] / games_played) * 100
+
+        # calculate average runtime (total_runtime for the agent/ #games played)
+        stats["average_runtime"] = stats["total_runtime"] / games_played
+
+        # calculate average plies (total_plies for the agent/ #games played)
+        stats["average_plies"] = stats["total_plies"] / games_played
+
+    # calculate win rate for first move (#wins/ #games played x 100)
+    curr_stats["starting_position"]["first_player_win_rate"] = (curr_stats["starting_position"]["first_player_wins"]/ games_played) * 100
+
+    #return the updated stats with all the averages calculated
+    return curr_stats
+
+#Run MCTS VS alpha_beta, alternate turns (INCOMPLETEEEE AND BAD DO NOT RUN)
+def MCTS_vs_AB(mcts_simulations,alpha_beta_depth,turn):
+    
+    #make the board
+    board = Board.create_board()
+
+    #timer!!!
+    start_time = time.time()
+
+
+    #Does MCTS go first (0) or second (1)
+    MCTS_player = turn
+    #0 always goes first
+    turn = 0
+
+    #establish who is first and who is second
+    if (MCTS_player == 0):
+        #MCTS is player 1
+        print("\n **** MCTS starts. MCTS is player 1. Alpha-beta is player 2. ***** \n")
+    
+    else:
+        #MCTS is player 2
+        print("\n **** Alpha_beta starts. Alpha-beta is player 1. MCTS is player 2. *****\n")
+
+    # MCTS needs its own root node
+    current_node = Connect4MCTS.TreeNode(board, None, turn, Board.get_turn(turn))
+
+    #while continuing and not draww....
+    while (Connect4MCTS.checkwin(board) == 2 and not Connect4MCTS.checkdraw(board)):
+
+
+        # Who's turn is ittt~
+        if turn == MCTS_player:
+
+            # print out whos turn it is
+            #print("__MCTS ", mcts_simulations,"____")
+
+            # MCTS returns a board (with given depth)
+            current_node = Connect4MCTS.mcts_n(current_node, mcts_simulations)
+
+            # Get the resulting board!!!
+            board = current_node.state
+
+        else:
+
+            # print out whos turn it is
+            #print("__AB-Depth ", alpha_beta_depth,"____")
+
+            # Alpha-Beta returns a board (with given depth)
+            board = Connect4AB.move_board_alpha_beta(board, turn, alpha_beta_depth)
+
+            # Reinitialize MCTS's root using the new board (cause it uses diff tree, we rlly need to standardize this bruh)
+            current_node = Connect4MCTS.TreeNode(
+                board, None, turn, turn ^ 1
+            )
+
+        # Switch turns
+        turn = Board.get_turn(turn)
+
+    # Game finished!
+    print("GAME OVER!")
+
+
+    #check who won!
+    winner = Connect4MCTS.checkwin(board)
+
+    #Is it a draw?
+    if Connect4MCTS.checkdraw(board):
+        print("DRAW!")
+    else:
+        if(winner == MCTS_player):
+            print("\n **** MCTS wins! *****\n")
+        else:
+            print("\n **** Alpha_beta wins! *****\n")
+            
+
+    #time yayyayayaya
+    print("Game duration:", time.time() - start_time)
+
+# ******** MAIN **********
+
+def main():
+
+    # ***** AB  VS  AB ********* 
+    AB_vs_AB(2,2)
+    AB_vs_AB(2,4)
+    AB_vs_AB(2,6)
+    AB_vs_AB(4,4)
+    #AB_vs_AB(4,6)
+    #AB_vs_AB(6,6)
+    
+    print("______________________")
+    save_statistics(AB_AB_Statistics,"AB_vs_AB_results.json")
+
+
+if __name__ == '__main__':
+    main()
