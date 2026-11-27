@@ -254,7 +254,7 @@ def minimax(board, depth, max_depth, to_move, player):
         return best
 
 
-def choose_move_minimax(board, player, depth=DEFAULT_DEPTH):
+def choose_move_minimax(board, player, depth):
     # Return the best column for `player`, or None if the game is already over.
     # This is the ROOT of the search tree: it is like a MAX node, but it
     # remembers WHICH column gave the best score, not just the score.
@@ -281,7 +281,7 @@ def choose_move_minimax(board, player, depth=DEFAULT_DEPTH):
     return best_col
 
 
-def move_board_minimax(board, player, depth=DEFAULT_DEPTH):
+def move_board_minimax(board, player, depth):
     # Same shape as Connect4AB.move_board_alpha_beta: return the board
     # after minimax plays its move (or the unchanged board if game over)
     # Agents in this project pass whole boards around, not column numbers,
@@ -312,7 +312,7 @@ def draw_board(board, screen, SQAIZE, RADIUS):
     pygame.display.update()  # show what we just drew
 
 
-def game_driver(screen, SQAIZE, width, RADIUS, depth=DEFAULT_DEPTH, human=0):
+def game_driver(screen, SQAIZE, width, RADIUS, depth, human=0):
     # Human (player `human`) vs minimax. Player 0 always moves first.
     # human=0 -> you go first (yellow); human=1 -> minimax goes first.
     board = Board.create_board()

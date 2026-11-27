@@ -157,6 +157,40 @@ def expectimax_player(board, max_player=AI_PLAYER, depth=SEARCH_DEPTH):
             best_child = child_board
     return TreeNode(best_child, root, max_player, max_player)
 
+# a fine addition to my collection
+#def move_board_expectimax (board,max_player,depth):
+    global MAX_PLAYER, MIN_PLAYER
+    MAX_PLAYER = max_player
+    MIN_PLAYER = max_player ^ 1
+
+    root = TreeNode(board, None, max_player, max_player)
+    if (checkwin(board) != 2 or checkdraw(board) or not root.Poss_Child):
+        return board
+
+    best_child = root.Poss_Child[0]
+    best_value = -math.inf
+    for child_board in root.Poss_Child:
+        child = TreeNode(child_board, root, MIN_PLAYER, MIN_PLAYER)
+        value = expectimax(child, child_board, depth - 1)
+        if (value > best_value):
+            best_value = value
+            best_child = child_board
+    #return TreeNode(best_child, root, max_player, max_player)
+    #find the column for the best move
+    best_move_column = choose_move_alpha_beta(board, player)
+
+    # copy the original board to return
+    new_board = copy.deepcopy(board)
+
+    # find the next available spot in the column (open row)
+    best_move_row = Board.get_next_open_row(new_board, best_move_column)
+
+    # play the best move (i.e. put the piece in the best place in the new board)
+    new_board[best_move_row][best_move_column] = player
+
+    # return board for MCTS
+    return new_board
+
 
 def expectimax(node, board, depth = SEARCH_DEPTH):
     winner = checkwin(board)
@@ -393,7 +427,8 @@ def get_utility_availability(board, turn, empty_positions, player_count, opponen
     if player_count > 0 and opponent_count == 0:
         availability_bonus = 30
     elif opponent_count > 0 and player_count == 0:
-        availability_bonus = -30
+        #encourage blocking
+        availability_bonus = 30
 
     for row, col in empty_positions:
         next_available_row = get_next_open_row(board, col)
