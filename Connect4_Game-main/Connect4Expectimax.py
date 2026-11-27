@@ -30,7 +30,6 @@ import time
 import sys
 import math
 
-
 from ucimlrepo import fetch_ucirepo 
   
 # fetch dataset from https://archive.ics.uci.edu/dataset/26/connect+4
@@ -42,7 +41,21 @@ y = connect_4.data.targets
 
 DATASET_LOOKUP = None
 
+#STATISTICS PER AGENT
+Statistics_EXP ={}
 
+#setter for statistics
+def set_exp_stats():
+    #dictionary to keep track of stats in every run (for Json later)
+    stats = {
+        "search_runtime": 0.0
+    }
+
+    return stats
+
+#getter for statistics
+def get_exp_stats():
+    return Statistics_EXP
 
 
 BLUE = (0, 0, 255)
@@ -138,6 +151,7 @@ SEARCH_DEPTH = 6 # default depth used for human vs ai
 AI_PLAYER_DEPTH = 6 # only used for ai vs ai
 OPPONENT_DEPTH = 6 # only used for ai vs ai
 FIRST_PLAYER = OPPONENT
+
 def expectimax_player(board, max_player=AI_PLAYER, depth=SEARCH_DEPTH):
     global MAX_PLAYER, MIN_PLAYER
     MAX_PLAYER = max_player
@@ -158,14 +172,22 @@ def expectimax_player(board, max_player=AI_PLAYER, depth=SEARCH_DEPTH):
     return TreeNode(best_child, root, max_player, max_player)
 
 # a fine addition to my collection
-#def move_board_expectimax (board,max_player,depth):
-    global MAX_PLAYER, MIN_PLAYER
-    MAX_PLAYER = max_player
-    MIN_PLAYER = max_player ^ 1
+def move_board_expectimax (board,max_player,depth):
 
+    set_player_opponent(max_player)
+    set_max_depth(depth)
+
+    #set the exp stats
+    global Statistics_EXP 
+    Statistics_EXP  = set_exp_stats()
+
+    #Set a counter for move time
+    start_time = time.perf_counter()
+
+    #game ended, just return root
     root = TreeNode(board, None, max_player, max_player)
     if (checkwin(board) != 2 or checkdraw(board) or not root.Poss_Child):
-        return board
+        return root.state
 
     best_child = root.Poss_Child[0]
     best_value = -math.inf
@@ -175,21 +197,20 @@ def expectimax_player(board, max_player=AI_PLAYER, depth=SEARCH_DEPTH):
         if (value > best_value):
             best_value = value
             best_child = child_board
-    #return TreeNode(best_child, root, max_player, max_player)
-    #find the column for the best move
-    best_move_column = choose_move_alpha_beta(board, player)
 
-    # copy the original board to return
-    new_board = copy.deepcopy(board)
+    #before returning move, keep track of searching runtime (how long it took to make the move)
+    Statistics_EXP["search_runtime"] = (time.perf_counter() - start_time)
+    
+    return TreeNode(best_child, root, max_player, max_player).state
 
-    # find the next available spot in the column (open row)
-    best_move_row = Board.get_next_open_row(new_board, best_move_column)
+def set_player_opponent(player):
+     global AI_PLAYER,OPPONENT
+     AI_PLAYER = player
+     OPPONENT = player ^ 1
 
-    # play the best move (i.e. put the piece in the best place in the new board)
-    new_board[best_move_row][best_move_column] = player
-
-    # return board for MCTS
-    return new_board
+def set_max_depth(depth):
+     global SEARCH_DEPTH
+     SEARCH_DEPTH = depth
 
 
 def expectimax(node, board, depth = SEARCH_DEPTH):
@@ -218,7 +239,6 @@ def expectimax(node, board, depth = SEARCH_DEPTH):
         total_value += value
     return total_value / len(node.Poss_Child) if node.Poss_Child else 0
         
-
 def plys(board):
     return sum(1 for row in board for cell in row if cell != 2)
 

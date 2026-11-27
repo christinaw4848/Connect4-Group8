@@ -25,7 +25,6 @@ Cols = 7 #changed from 5
 def printstate(board):
     lol = board
 
-
 def islegal(board,col):
     return board[0][col] == 2
 
@@ -44,7 +43,6 @@ def human_player(current_node, board, turn, level, col):
     board = board_cpy
     printstate(board)
     return TreeNode.TreeNode(board, current_node, turn ^ 1, level ^ 1)
-
 
 def mcts_n(parent_node, n):
 
@@ -187,7 +185,6 @@ def game_driver(screen, SQAIZE, width, RADIUS):
             pygame.draw.circle(screen, YELLOW, (px, int(SQAIZE/2)), RADIUS)
         draw_board(current_state, screen, SQAIZE, RADIUS)
         pygame.display.update()
-
 
 def draw_board(board, screen, SQAIZE, RADIUS):
     for c in range(Cols):
