@@ -131,7 +131,11 @@ def algorithm_make_move(algorithm,agent,metric,curr_stats,turn,board):
             move_stats = Connect4Minimax.get_minimax_stats().copy()
             # update the current agent's statistics
         case "Expectimax":
-            print("\nOOOOP")
+            print("\nDEFAULT")
+            # Agent_2 does a move using alpha_beta, and returns the new board
+            board = Connect4Minimax.move_board_minimax(board, turn, metric)
+            # Get the statistcs for the current move
+            move_stats = Connect4Minimax.get_minimax_stats().copy()
 
     # update the current agent's statistics
     update_runtime_ply(curr_stats,move_stats,agent)
@@ -291,10 +295,20 @@ def main():
 
     # ***** AB  VS  AB ********* 
     AGENT_vs_AGENT("Alpha-Beta",2,"Alpha-Beta",2)
+    AGENT_vs_AGENT("Alpha-Beta",2,"Alpha-Beta",4)
+    AGENT_vs_AGENT("Alpha-Beta",2,"Alpha-Beta",6)
+    AGENT_vs_AGENT("Alpha-Beta",4,"Alpha-Beta",4)
+    AGENT_vs_AGENT("Alpha-Beta",4,"Alpha-Beta",6)
+    AGENT_vs_AGENT("Alpha-Beta",6,"Alpha-Beta",6)
     save_statistics("AB_vs_AB_results.json")
 
     # ***** AB  VS  MINIMAX ********* 
     AGENT_vs_AGENT("Alpha-Beta",2,"Minimax",2)
+    AGENT_vs_AGENT("Alpha-Beta",2,"Minimax",4)
+    AGENT_vs_AGENT("Alpha-Beta",2,"Minimax",6)
+    AGENT_vs_AGENT("Alpha-Beta",4,"Minimax",4)
+    AGENT_vs_AGENT("Alpha-Beta",4,"Minimax",6)
+    AGENT_vs_AGENT("Alpha-Beta",6,"Minimax",6)
     save_statistics("AB_vs_MINMAX_results.json")
 
     # ***** AB  VS  EXP ********* 
@@ -305,6 +319,11 @@ def main():
 
     # ***** MINIMAX  VS  MINIMAX ********* 
     AGENT_vs_AGENT("Minimax",2,"Minimax",2)
+    AGENT_vs_AGENT("Minimax",2,"Minimax",4)
+    AGENT_vs_AGENT("Minimax",2,"Minimax",6)
+    AGENT_vs_AGENT("Minimax",4,"Minimax",4)
+    AGENT_vs_AGENT("Minimax",4,"Minimax",6)
+    AGENT_vs_AGENT("Minimax",6,"Minimax",6)
     save_statistics("MINMAX_vs_MINMAX_results.json")
 
     # ***** MINIMAX  VS  EXP ********* 
