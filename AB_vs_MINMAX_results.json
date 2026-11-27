@@ -1,0 +1,35 @@
+[
+    {
+        "configuration": {
+            "agent_1": "Alpha-Beta",
+            "agent_metric_1": 2,
+            "agent_2": "Minimax",
+            "agent_metric_2": 2,
+            "games_played": 6
+        },
+        "agent_1": {
+            "wins": 3,
+            "losses": 3,
+            "draws": 0,
+            "win_rate": 50.0,
+            "average_runtime": 0.021748083100343745,
+            "average_plies": 10.5,
+            "total_runtime": 0.13048849860206246,
+            "total_plies": 63
+        },
+        "agent_2": {
+            "wins": 3,
+            "losses": 3,
+            "draws": 0,
+            "win_rate": 50.0,
+            "average_runtime": 0.008492264004113773,
+            "average_plies": 10.5,
+            "total_runtime": 0.05095358402468264,
+            "total_plies": 63
+        },
+        "starting_position": {
+            "first_player_wins": 6,
+            "first_player_win_rate": 100.0
+        }
+    }
+]

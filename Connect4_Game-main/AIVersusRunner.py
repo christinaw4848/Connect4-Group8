@@ -2,6 +2,7 @@
 
 #import the agents
 import Connect4AB
+import Connect4Minimax
 import Connect4MCTS
 
 #import the board
@@ -13,21 +14,21 @@ import time
 #import json cause we gonna be writing stuff to files
 import json
 
-
-#STATISTICS FOR ALPHA-BETA VS ALPHA-BETA RUNS
-AB_AB_Statistics = []
+#STATISTICS FOR ALL RUNS
+MASTER_STATS = []
 
 # *** TESTING TIME BABYYYYY ******
 
 #function to save and write configs to json files
-def save_statistics(statistics,filename):
+def save_statistics(filename):
 
     #write it to the json file
     with open(filename, "w") as file:
-        json.dump(statistics, file, indent=4)
+        json.dump(MASTER_STATS, file, indent=4)
 
     #notify user
     print("Statistics saved to", filename)
+    MASTER_STATS.clear()
 
 #setter for statistics
 def set_stats(agent_1,metric_1,agent_2,metric_2,games_played=6):
@@ -73,8 +74,12 @@ def set_stats(agent_1,metric_1,agent_2,metric_2,games_played=6):
 
     return stats
 
+def update_runtime_ply(curr_stats, move_stats, agent):
+    curr_stats[agent]["total_runtime"] += move_stats["search_runtime"]
+    curr_stats[agent]["total_plies"] += 1
+
 #Unfinished
-def game_over_stats(winner,curr_stats):
+def game_over_stats(winner,curr_stats,agent_1_player):
 
     # 3 means its a draw
     if winner == 3:
@@ -88,7 +93,7 @@ def game_over_stats(winner,curr_stats):
     else:
 
         # did the first agent win?
-        if winner == 0:
+        if winner == agent_1_player:
 
             #update the stats
             curr_stats["agent_1"]["wins"] += 1
@@ -107,16 +112,40 @@ def game_over_stats(winner,curr_stats):
         if winner == 0:
             curr_stats["starting_position"]["first_player_wins"] += 1
 
+    #calculate the averges
+    curr_stats = calculate_config_averages(curr_stats,6)
+
+#choose which algorithm + make the move
+def algorithm_make_move(algorithm,agent,metric,curr_stats,turn,board):
+
+    match algorithm:
+        case "Alpha-Beta":
+            # Agent_1 does a move using alpha_beta, and returns the new board
+            board = Connect4AB.move_board_alpha_beta(board, turn, metric)
+            # Get the statistcs for the current move
+            move_stats = Connect4AB.get_alpha_beta_stats().copy()
+        case "Minimax":
+            # Agent_2 does a move using alpha_beta, and returns the new board
+            board = Connect4Minimax.move_board_minimax(board, turn, metric)
+            # Get the statistcs for the current move
+            move_stats = Connect4Minimax.get_minimax_stats().copy()
+            # update the current agent's statistics
+        case "Expectimax":
+            print("\nOOOOP")
+
+    # update the current agent's statistics
+    update_runtime_ply(curr_stats,move_stats,agent)
+
+    return board;
 
 #Run alpha_beta VS alpha_beta, alternate turns
-def AB_vs_AB(alpha_beta_depth_1,alpha_beta_depth_2):
+def AGENT_vs_AGENT(algorithm_1,metric_1,algorithm_2,metric_2):
 
     # statistics for the current config  (currently empty, except for config)
-    curr_config_stats = set_stats("Alpha-Beta",alpha_beta_depth_1,"Alpha-Beta",alpha_beta_depth_2)
+    curr_config_stats = set_stats(algorithm_1,metric_1,algorithm_2,metric_2,)
 
     # print out the config cause this gets confusing fast
-    print("\nAlpha-Beta Depth ",alpha_beta_depth_1, " Vs Alpha-Beta Depth ",alpha_beta_depth_2)
-
+    print("\n\n",algorithm_1,": ",metric_1," VS ",algorithm_2,": ",metric_2,)
 
     # play for six games
     for game in range(6):
@@ -139,71 +168,19 @@ def AB_vs_AB(alpha_beta_depth_1,alpha_beta_depth_2):
 
             #Agent_1 is firsttt
             if turn == agent_1_player:
-
-                # Agent_1 does a move using alpha_beta, and returns the new board
-                board = Connect4AB.move_board_alpha_beta(board, turn, alpha_beta_depth_1)
-
-                # Get the statistcs for the current move
-                move_stats = Connect4AB.get_alpha_beta_stats().copy()
-
-                # update the current agent's statistics
-                curr_config_stats["agent_1"]["total_runtime"] += move_stats["search_runtime"]
-                curr_config_stats["agent_1"]["total_plies"] += 1
-
-            #Agent_2 is firsttt
+                board = algorithm_make_move(algorithm_1,"agent_1",metric_1,curr_config_stats,turn,board)
             else:
-
-                # Agent_2 does a move using alpha_beta, and returns the new board
-                board = Connect4AB.move_board_alpha_beta(board, turn, alpha_beta_depth_2)
-
-                # Get the statistcs for the current move
-                move_stats = Connect4AB.get_alpha_beta_stats().copy()
-
-                # update the current agent's statistics
-                curr_config_stats["agent_2"]["total_runtime"] += move_stats["search_runtime"]
-                curr_config_stats["agent_2"]["total_plies"] += 1
-
+                board = algorithm_make_move(algorithm_2,"agent_2",metric_2,curr_config_stats,turn,board)
+            
             # Switch turns
             turn = Board.get_turn(turn)
 
-
         #Game is now over~ Check who won!
         winner = Board.final_move_better(board)
-
-        # 3 means its a draw
-        if winner == 3:
-            print("DRAW")
-
-            #Update the stats boisss
-            curr_config_stats["agent_1"]["draws"] += 1
-            curr_config_stats["agent_2"]["draws"] += 1
-
-        #it was not a draw
-        else:
-
-            # did the first agent win?
-            if winner == agent_1_player:
-
-                #update the stats
-                curr_config_stats["agent_1"]["wins"] += 1
-                curr_config_stats["agent_2"]["losses"] += 1
-                print("Agent 1 wins!")
-
-
-            #did the second agent win
-            else:
-                #update the stats
-                curr_config_stats["agent_2"]["wins"] += 1
-                curr_config_stats["agent_1"]["losses"] += 1
-                print("Agent 2 wins!")
-
-            # did the starting player win?
-            if winner == 0:
-                curr_config_stats["starting_position"]["first_player_wins"] += 1
+        game_over_stats(winner,curr_config_stats,agent_1_player)
 
     #Append!
-    curr_config_stats = calculate_config_averages(curr_config_stats,6)
-    AB_AB_Statistics.append(curr_config_stats)
+    MASTER_STATS.append(curr_config_stats)
 
 #calculate all the configuration averages
 def calculate_config_averages(curr_stats,games_played):
@@ -229,7 +206,7 @@ def calculate_config_averages(curr_stats,games_played):
     #return the updated stats with all the averages calculated
     return curr_stats
 
-#Run MCTS VS alpha_beta, alternate turns (INCOMPLETEEEE AND BAD DO NOT RUN)
+#DELETE SOON
 def MCTS_vs_AB(mcts_simulations,alpha_beta_depth,turn):
     
     #make the board
@@ -313,16 +290,29 @@ def MCTS_vs_AB(mcts_simulations,alpha_beta_depth,turn):
 def main():
 
     # ***** AB  VS  AB ********* 
-    AB_vs_AB(2,2)
-    AB_vs_AB(2,4)
-    AB_vs_AB(2,6)
-    AB_vs_AB(4,4)
-    #AB_vs_AB(4,6)
-    #AB_vs_AB(6,6)
-    
-    print("______________________")
-    save_statistics(AB_AB_Statistics,"AB_vs_AB_results.json")
+    AGENT_vs_AGENT("Alpha-Beta",2,"Alpha-Beta",2)
+    save_statistics("AB_vs_AB_results.json")
 
+    # ***** AB  VS  MINIMAX ********* 
+    AGENT_vs_AGENT("Alpha-Beta",2,"Minimax",2)
+    save_statistics("AB_vs_MINMAX_results.json")
+
+    # ***** AB  VS  EXP ********* 
+
+    # ***** AB  VS  MCTS ********* 
+
+    # ***** AB  VS  QL ********* 
+
+    # ***** MINIMAX  VS  MINIMAX ********* 
+    AGENT_vs_AGENT("Minimax",2,"Minimax",2)
+    save_statistics("MINMAX_vs_MINMAX_results.json")
+
+    # ***** MINIMAX  VS  EXP ********* 
+
+    # ***** MINIMAX  VS  MCTS ********* 
+
+    # ***** MINIMAX  VS  QL ********* 
+  
 
 if __name__ == '__main__':
     main()
