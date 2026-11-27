@@ -158,6 +158,7 @@ def expectimax_player(board, max_player=AI_PLAYER, depth=SEARCH_DEPTH):
     return TreeNode(best_child, root, max_player, max_player)
 
 
+
 def expectimax(node, board, depth = SEARCH_DEPTH):
     winner = checkwin(board)
     if winner == MAX_PLAYER:

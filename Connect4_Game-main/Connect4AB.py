@@ -492,7 +492,9 @@ def get_utility_availability(board, turn, empty_positions, player_count, opponen
     if player_count > 0 and opponent_count == 0:
         availability_bonus += 30
     elif opponent_count >0 and player_count == 0:
-        availability_bonus += -30
+        #you should playe there
+        #availability_bonus += -30
+        availability_bonus += 30
 
 
     #for each empty spot
