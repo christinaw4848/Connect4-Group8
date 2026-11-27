@@ -1,0 +1,41 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    font-family: sans-serif;
+    min-height: 100vh;
+    color: #5a4d4d;
+    background-color: white;
+}
+
+.charts{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    padding: 24px;
+}
+
+.file-title{
+    grid-column: 1 / -1;
+    font-size: 1.8rem;
+}
+
+.chart-card{
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e1e1e1;
+    border-radius: 8px;
+}
+
+.chart-card h2{
+    margin-bottom: 16px;
+    font-size: 1.1rem;
+}
+
+.chart-canvas{
+    position: relative;
+    height: 320px;
+}
