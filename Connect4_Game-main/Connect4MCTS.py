@@ -94,6 +94,10 @@ def mcts_n(parent_node, n):
             maxscore = i.score
     return child
 
+def mcts_on_board(board, turn, n):
+    node = TreeNode.TreeNode(board, None, turn, turn)
+    return mcts_n(node, n).state
+
 def MCTS_vs_MCTS():
     turn = 0
     count = 0
