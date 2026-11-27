@@ -310,12 +310,12 @@ def main_ab_vs_ab():
     # ***** AB  VS  AB ********* 
     AGENT_vs_AGENT("Alpha-Beta",2,"Alpha-Beta",2)
     AGENT_vs_AGENT("Alpha-Beta",2,"Alpha-Beta",4)
-    AGENT_vs_AGENT("Alpha-Beta",2,"Alpha-Beta",6)
+    AGENT_vs_AGENT("Alpha-Beta",2,"Alpha-Beta",5)
 
     AGENT_vs_AGENT("Alpha-Beta",4,"Alpha-Beta",4)
-    AGENT_vs_AGENT("Alpha-Beta",4,"Alpha-Beta",6)
+    AGENT_vs_AGENT("Alpha-Beta",4,"Alpha-Beta",5)
 
-    AGENT_vs_AGENT("Alpha-Beta",6,"Alpha-Beta",6)
+    AGENT_vs_AGENT("Alpha-Beta",5,"Alpha-Beta",5)
     save_statistics("AB_vs_AB_results.json")
 
     print("\nAB VS AB SAVED")
@@ -340,7 +340,6 @@ def main_ab_vs_ab():
 
     # ***** EXP  VS  QL ********* 
 
-
     # ***** MCTS  VS  MCTS ********* 
 
     # ***** MCTS  VS  QL ********* 
@@ -359,9 +358,9 @@ def main_ab_vs_minmax():
     AGENT_vs_AGENT("Alpha-Beta",4,"Minimax",4)
     AGENT_vs_AGENT("Alpha-Beta",4,"Minimax",5)
 
-    AGENT_vs_AGENT("Alpha-Beta",6,"Minimax",2)
-    AGENT_vs_AGENT("Alpha-Beta",6,"Minimax",4)
-    AGENT_vs_AGENT("Alpha-Beta",6,"Minimax",5)
+    AGENT_vs_AGENT("Alpha-Beta",5,"Minimax",2)
+    AGENT_vs_AGENT("Alpha-Beta",5,"Minimax",4)
+    AGENT_vs_AGENT("Alpha-Beta",5,"Minimax",5)
 
     save_statistics("AB_vs_MINMAX_results.json")
 
