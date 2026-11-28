@@ -75,7 +75,7 @@ def alpha_beta(node, depth, alpha, beta):
     
 
     #Check if anyone has one, if tie, or if keep going
-    check_terminal = Board.final_move_better(node.board)
+    check_terminal = Board.check_win_draw(node.board)
 
     #Check if game has been won by player
     if check_terminal == Alpha_Beta_Player:
@@ -182,7 +182,7 @@ def choose_move_alpha_beta(board,player):
     start_time = time.perf_counter()
 
     #check if game has ended
-    check_end = Board.final_move_better(board)
+    check_end = Board.check_win_draw(board)
 
     #make sure not to return if a tie
     if check_end == 2 :

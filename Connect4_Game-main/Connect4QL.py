@@ -20,6 +20,22 @@ EMPTY = 2
 P0 = 0
 P1 = 1
 
+#STATISTICS PER AGENT
+Statistics_QL ={}
+
+#setter for statistics
+def set_stats():
+    #dictionary to keep track of stats in every run (for Json later)
+    stats = {
+        "search_runtime": 0.0
+    }
+
+    return stats
+
+#getter for statistics
+def get_stats():
+    return Statistics_QL
+
 
 def create_board(n=None, m=None):
     n = Rows if n is None else n
@@ -210,9 +226,64 @@ def parta(node):
 gamma = 0.7     # discount factor
 epsilon = 0.3   # exploration rate
 alpha = 0.8     # learning rate
-qtable = {}     # global Q table
+qtable50 = {}     # global Q table
+qtable100 = {}     # global Q table
+qtable200 = {}     # global Q table
 
-def q_play(parent_node):
+#amount of training
+TRAINING = 0
+
+
+def train():
+    global qtable50,qtable100,qtable200
+    qtable50 = trainer(50)
+    qtable100 = trainer(100)
+    qtable200 = trainer(200)
+
+def get_table(training):
+    match training:
+        case 50:
+            return qtable50
+        case 100:
+            return qtable100
+        case 200:
+            return qtable200
+        case _:
+            raise ValueError(f"Dunno training: {training}")
+
+def move_board_ql(board, turn, training):
+
+    #get global variables
+    global Statistics_QL, qtable
+
+    #get stats
+    Statistics_QL = set_stats()
+
+    #get timer for stats
+    start_time = time.perf_counter()
+
+    #create root node
+    root_node = TreeNode.TreeNode(copy.deepcopy(board),None,turn,turn)
+
+    #get the trained q-table
+    qtable = get_table(training)
+
+    #choose a move with the trained Q-table
+    child_node,key = q_play(root_node,qtable)
+
+    #check for valid moves
+    if child_node is None:
+        #no valid moves
+        Statistics_QL["search_runtime"] = time.perf_counter() - start_time
+        return board
+
+    #get the statistics
+    Statistics_QL["search_runtime"] = time.perf_counter() - start_time
+
+    #return the board with the new move
+    return child_node.state
+
+def q_play(parent_node,qtable):
     next_child = TreeNode.GetNeighbourMoves(parent_node.state, parent_node.level)
     if not next_child:
         return None, None
@@ -238,8 +309,7 @@ def q_play(parent_node):
                 best_state = state
         return TreeNode.TreeNode(best_state, parent_node, parent_node.turn ^ 1, parent_node.level ^ 1), best_key
 
-
-def q_update(parent_node, last_state_action):
+def q_update(parent_node, last_state_action, qtable):
     win_val = checkwin(parent_node.state)
     draw_val = checkdraw(parent_node.state)
 
@@ -274,16 +344,14 @@ def q_update(parent_node, last_state_action):
         qtable[last_state_action] += alpha * (reward + gamma * max_next - qtable[last_state_action])
     return reward
 
-
-def trainer():
-    global qtable
+def trainer(training):
     qtable = {}
     if os.path.exists("qplay.dat.gz"):
         with gzip.open("qplay.dat.gz", "rb") as f:
             qtable = pickle.load(f)
     print(f"Loaded qtable: {len(qtable)} entries")
 
-    n = 200 #the times of trainning
+    n = training #the times of trainning
     draw = qlearn = mcts = 0
     reward_episode = [0] * n
 
@@ -294,11 +362,11 @@ def trainer():
 
         while True:
             # Q turn
-            curr_node, last_action = q_play(curr_node)
+            curr_node, last_action = q_play(curr_node,qtable)
             if curr_node is None:
                 draw += 1
                 break
-            reward_episode[i] += q_update(curr_node, last_action)
+            reward_episode[i] += q_update(curr_node, last_action,qtable)
 
             if checkdraw(curr_node.state):
                 draw += 1
@@ -315,29 +383,13 @@ def trainer():
                 break
             if checkwin(curr_node.state) == P1:
                 mcts += 1
-                reward_episode[i] += q_update(curr_node, last_action)
+                reward_episode[i] += q_update(curr_node, last_action,qtable)
                 break
 
     # Save trained Q table
     with gzip.open("qplay.dat.gz", "wb") as f:
         pickle.dump(qtable, f, protocol=pickle.HIGHEST_PROTOCOL)
 
-    print("MCTS =", mcts, "Qlearn =", qlearn, "Draw =", draw)
-    #draw the table
-    plt.figure(figsize=(12, 6))
-    plt.axhline(y=0, color='gray', linestyle='--', alpha=0.5)
-    for j in range(len(reward_episode)):
-        if reward_episode[j] > 50:
-            plt.scatter(j, reward_episode[j], color='red', s=30, zorder=5)
-        elif reward_episode[j] < -50:
-            plt.scatter(j, reward_episode[j], color='blue', s=30, zorder=5)
-        else:
-            plt.scatter(j, reward_episode[j], color='green', s=10, alpha=0.5)
-    plt.xlabel('Episode (times)')
-    plt.ylabel('Total Reward')
-    plt.title('Q-Learning win rate')
-    plt.ylim(-110, 110)
-    plt.show()
     return qtable
 
 

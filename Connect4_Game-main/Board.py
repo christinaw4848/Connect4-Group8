@@ -1,42 +1,70 @@
+# For slots in the board, (0) represents player 1, (1) represents player 2, and (2) represents an empty space
+# Row 0 is the top of the board, and row 6 is the bottom of the board
+# For turns, (0) represents player 1 and (1) represents player 2
 
-Rows = 6 #was 5
-Cols = 7 #was 6
 
-# changed params from 5, 6 to 6, 7
-# fixed col and row issue
-def create_board(n = Rows, m = Cols):
-    Rows = n
-    Cols = m
-    return [[2 for c in range(Cols)] for r in range(Rows)]
+#Necessary imports
+import copy
 
-# Function to check if the game has been won or is a draw
-#  Returns 1 if player has won, 3 if draw, and 2 if still ongoing
-def final_move(board, move):
+#Number of rows and columns in the board
+Rows = 6
+Cols = 7
 
-    #Check for horizontal, vertical, and diagonal wins for the given move (player)
+#  Function to create an empty board
+def create_board():
+
+    #Create the board as a list of lists (board is a 2D array)
+    board = []
+    board_row = []
+
+    #Initialize all the spots on the board with 2's (empty spaces)
+    for c in range(Cols):
+        board_row.append(2)
+    for r in range(Rows):
+        board.append(copy.deepcopy(board_row))
+
+    # return empty board
+    return board
+
+
+
+# Improved: checks who won, if tie, or if still ongoing
+#  Returns player (0 or 1) if player won, return opponent (0 or 1) if opponent won, 3 for tie, 2 if still ongoing
+def check_win_draw(board):
+
+
+    #Check for horizontal, vertical, and diagonal wins for the given player (player)
 
     for r in range(Rows):
         for c in range(Cols-3):
             #Check for horizontal win (columns c, c+1, c+2, c+3 in row r)
-            if board[r][c] == move and board[r][c+1] == move and board[r][c+2] == move and board[r][c+3] == move:
+            if board[r][c] == 0 and board[r][c+1] == 0 and board[r][c+2] == 0 and board[r][c+3] == 0:
+                return 0
+            elif board[r][c] == 1 and board[r][c+1] == 1 and board[r][c+2] == 1 and board[r][c+3] == 1:
                 return 1
 
     for r in range(Rows-3):
         for c in range(Cols):
             #Check for vertical win (rows r, r+1, r+2, r+3 in column c)
-            if board[r][c] == move and board[r+1][c] == move and board[r+2][c] == move and board[r+3][c] == move:
+            if board[r][c] == 0 and board[r+1][c] == 0 and board[r+2][c] == 0 and board[r+3][c] == 0:
+                return 0
+            elif board[r][c] == 1 and board[r+1][c] == 1 and board[r+2][c] == 1 and board[r+3][c] == 1:
                 return 1
 
     for r in range(Rows-3):
         for c in range(Cols-3):
             #Check for diagonal win (rows r, r+1, r+2, r+3 in column c, c+1, c+2, c+3)
-            if board[r][c] == move and board[r+1][c+1] == move and board[r+2][c+2] == move and board[r+3][c+3] == move:
+            if board[r][c] == 0 and board[r+1][c+1] == 0 and board[r+2][c+2] == 0 and board[r+3][c+3] == 0:
+                return 0
+            elif board[r][c] == 1 and board[r+1][c+1] == 1 and board[r+2][c+2] == 1 and board[r+3][c+3] == 1:
                 return 1
 
     for r in range(3, Rows):
         for c in range(Cols-3):
             #Check for reverse diagonal win (rows r, r-1, r-2, r-3 in column c, c+1, c+2, c+3)
-            if board[r][c] == move and board[r-1][c+1] == move and board[r-2][c+2] == move and board[r-3][c+3] == move:
+            if board[r][c] == 0 and board[r-1][c+1] == 0 and board[r-2][c+2] == 0 and board[r-3][c+3] == 0:
+                return 0
+            if board[r][c] == 1 and board[r-1][c+1] == 1 and board[r-2][c+2] == 1 and board[r-3][c+3] == 1:
                 return 1
 
     #Count to keep track of top row pieces
@@ -54,52 +82,20 @@ def final_move(board, move):
     return 2
 
 
-def checkdraw(board):
-    win = checkwin(board)
-    if win == 0 or win == 1:
-        return False
+#  Function to get the next player's turn (1 for player 2, 0 for player 1)
+def get_turn(turn):
+    
+    #If the current turn is 0 (player 1), set the next turn to 1 (player 2)
+    if turn == 0:
+        turn = turn + 1
+    
     else:
-        for c in board[0]:
-            if c == 2:
-                return False
-        return True
-
-# This checks which player has won the game
-# returns 0 if player 0 has won or 1 if player 1 has won
-# returns 2 if none has won i.e. either draw or game can be continued
-def checkwin(board):
-    for r in range(Rows):
-        for c in range(Cols - 3):
-            if board[r][c] == 0 and board[r][c + 1] == 0 and board[r][c + 2] == 0 and board[r][c + 3] == 0:
-                return 0
-            if board[r][c] == 1 and board[r][c + 1] == 1 and board[r][c + 2] == 1 and board[r][c + 3] == 1:
-                return 1
-
-    for r in range(Rows - 3):
-        for c in range(Cols):
-            if board[r][c] == 0 and board[r + 1][c] == 0 and board[r + 2][c] == 0 and board[r + 3][c] == 0:
-                return 0
-            if board[r][c] == 1 and board[r + 1][c] == 1 and board[r + 2][c] == 1 and board[r + 3][c] == 1:
-                return 1
-
-    for r in range(Rows - 3):
-        for c in range(Cols - 3):
-            if board[r][c] == 0 and board[r + 1][c + 1] == 0 and board[r + 2][c + 2] == 0 and board[r + 3][c + 3] == 0:
-                return 0
-            if board[r][c] == 1 and board[r + 1][c + 1] == 1 and board[r + 2][c + 2] == 1 and board[r + 3][c + 3] == 1:
-                return 1
-
-    for r in range(3, Rows):
-        for c in range(Cols - 3):
-            if board[r][c] == 0 and board[r - 1][c + 1] == 0 and board[r - 2][c + 2] == 0 and board[r - 3][c + 3] == 0:
-                return 0
-            if board[r][c] == 1 and board[r - 1][c + 1] == 1 and board[r - 2][c + 2] == 1 and board[r - 3][c + 3] == 1:
-                return 1
-    return 2
-
-
-"""def get_turn(turn):
-    return 2 if turn == 1 else 1
+        #If the current turn is 1 (player 2), set the next turn to 0 (player 1)
+        turn = turn + 1
+        turn = turn % 2
+    
+    # return the next turn
+    return turn
 
 
 #  Function to check if a move is valid (if the column is not full)
@@ -125,9 +121,11 @@ def valid_moves(board):
 
 #  Function to get the next open row in a given column
 def get_next_open_row(board, col):
-    for r in range(Rows):
-        if board[r][col] == 0:
-            return r"""
+    #Loop through the rows from bottom to top (row 5 to row 0)
+    for r in range(Rows-1, -1, -1):
+        #Return the row number of the first empty spot (2) in the given column
+        if board[r][col] == 2:
+            return r
 
 #  Function to print the board 
 def print_board(board):

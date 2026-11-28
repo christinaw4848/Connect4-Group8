@@ -89,10 +89,16 @@ def simulation(board, level):
                 new_board = moves[i]
             else:
                 new_board = random.choice(moves)
-            if (Board.checkwin(new_board) == 2 and Board.checkdraw(new_board)) or Board.checkwin(new_board) == 1 or Board.checkwin(new_board) == 0:
+            if (Board.check_win_draw(new_board)!=2):
                 break
             level = level ^ 1
-        results[Board.checkwin(new_board)] += 1
+        check = Board.check_win_draw(new_board)
+
+        #it considers a draw as 2
+        if(check == 3):
+            check=2
+        results[check] += 1
+
     # tied, return draw
     if results[0] == results[1]:
         return 2

@@ -207,6 +207,9 @@ def set_player_opponent(player):
      global AI_PLAYER,OPPONENT
      AI_PLAYER = player
      OPPONENT = player ^ 1
+     global MAX_PLAYER,MIN_PLAYER
+     MAX_PLAYER = AI_PLAYER
+     MIN_PLAYER = OPPONENT
 
 def set_max_depth(depth):
      global SEARCH_DEPTH

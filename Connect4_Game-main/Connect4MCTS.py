@@ -22,6 +22,24 @@ YELLOW = (255, 255, 0)
 
 Rows = 6
 Cols = 7 #changed from 5
+
+
+#STATISTICS PER AGENT
+Statistics_MCTS ={}
+
+#setter for statistics
+def set_stats():
+    #dictionary to keep track of stats in every run (for Json later)
+    stats = {
+        "search_runtime": 0.0
+    }
+
+    return stats
+
+#getter for statistics
+def get_stats():
+    return Statistics_MCTS
+
 def printstate(board):
     lol = board
 
@@ -50,7 +68,7 @@ def mcts_n(parent_node, n):
     initial_node = copy.deepcopy(parent_node)
 
     # Do n times
-    while n > 0 and Board.checkwin(parent_node.state) == 2 and not Board.checkdraw(parent_node.state):
+    while n > 0 and Board.check_win_draw(parent_node.state) == 2:
         if parent_node.Poss_Child:
 
             # If the parent has any possible children, expand into them
@@ -70,7 +88,7 @@ def mcts_n(parent_node, n):
     lists = []
     parent_node = initial_node
     for i in parent_node.children:
-        if Board.checkwin(i.state) == parent_node.turn:
+        if Board.check_win_draw(i.state) == parent_node.turn:
             return i
         if not lists:
             lists.append(i)
@@ -92,9 +110,26 @@ def mcts_n(parent_node, n):
             maxscore = i.score
     return child
 
-def mcts_on_board(board, turn, n):
+def move_board_mcts(board, turn, n):
+
+    #set stats
+    global Statistics_MCTS
+    Statistics_MCTS = set_stats()
+
+    #Set a counter for move time
+    start_time = time.perf_counter()
+
+    #Do the thingy
     node = TreeNode.TreeNode(board, None, turn, turn)
-    return mcts_n(node, n).state
+    board = mcts_n(node, n).state
+
+    #before returning move, keep track of searching runtime (how long it took to make the move)
+    Statistics_MCTS["search_runtime"] = (time.perf_counter() - start_time)
+
+    return board
+
+
+
 
 def MCTS_vs_MCTS():
     turn = 0
@@ -109,7 +144,7 @@ def MCTS_vs_MCTS():
         current_node = TreeNode.TreeNode(board, None, 0, 0)
         current_state = current_node.state
         lastmove = 0
-        while Board.checkwin(current_state) == 2 and not Board.checkdraw(current_state):
+        while Board.check_win_draw(current_state) == 2:
             if turn == 0:
                 print("__MCTS-200__")
                 current_node = mcts_n(current_node, 2000)
@@ -123,10 +158,10 @@ def MCTS_vs_MCTS():
                 lastmove = 0
             turn = turn ^ 1
         print("GAME-CHANGE")
-        if Board.checkdraw(current_state):
+        if Board.check_win_draw(current_state) == 3:
             draw += 1
         else:
-            if lastmove == 0 and Board.checkwin(current_state) != 2:
+            if lastmove == 0 and Board.check_win_draw(current_state) != 2:
                 count += 1
             else:
                 winner2 += 1
@@ -157,7 +192,7 @@ def game_driver(screen, SQAIZE, width, RADIUS):
             if event.type == pygame.MOUSEMOTION:
                 px = event.pos[0]
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if Board.checkwin(current_state) != 2 or Board.checkdraw(current_state):
+                if Board.check_win_draw(current_state) != 2:
                     game_running = False
                 else:
                     if turn == 0:
