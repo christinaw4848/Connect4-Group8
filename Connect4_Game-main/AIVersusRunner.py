@@ -329,9 +329,9 @@ def main_ab_vs_mcts():
 
 def main_ab_vs_ql():
 
-    
     print("\nAB VS QL RUNNING")
 
+    print("\nTraining")
     Connect4QL.train()
     
     # ***** AB  VS  QL ********* 

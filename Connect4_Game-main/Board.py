@@ -26,8 +26,6 @@ def create_board():
     # return empty board
     return board
 
-
-
 # Improved: checks who won, if tie, or if still ongoing
 #  Returns player (0 or 1) if player won, return opponent (0 or 1) if opponent won, 3 for tie, 2 if still ongoing
 def check_win_draw(board):
@@ -81,7 +79,6 @@ def check_win_draw(board):
     # return 2 if game is still ongoing
     return 2
 
-
 #  Function to get the next player's turn (1 for player 2, 0 for player 1)
 def get_turn(turn):
     
@@ -97,7 +94,6 @@ def get_turn(turn):
     # return the next turn
     return turn
 
-
 #  Function to check if a move is valid (if the column is not full)
 def valid_move(board, col):
     
@@ -105,7 +101,6 @@ def valid_move(board, col):
     if board[0][col] == 2:
         return True
     return False
-
 
 #  Function to get a list of valid moves (columns that are not full)
 def valid_moves(board):
