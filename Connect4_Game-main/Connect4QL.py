@@ -23,6 +23,36 @@ P1 = 1
 #STATISTICS PER AGENT
 Statistics_QL ={}
 
+def set_player_opponent(player):
+     global P0,P1
+     P0 = player
+     P1 = (player+1)%2
+
+#Need to load all the tables!
+def load_tables():
+    global qtable50, qtable100, qtable200
+    qtable50 = load_existing_table("qtable50.dat.gz")
+    qtable100 = load_existing_table("qtable100.dat.gz")
+    qtable200 = load_existing_table("qtable200.dat.gz")
+
+def load_existing_table(filename):
+    #to hold the loaded table
+    table= {}
+
+    #check if the file with the table exists
+    if not os.path.exists(filename):
+        raise FileNotFoundError(
+            f"Missing trained Q-table: {filename}"
+        )
+
+    #open the table
+    with gzip.open(filename, "rb") as f:
+        table = pickle.load(f)
+
+    #return the loaded table
+    return table
+
+
 #setter for statistics
 def set_stats():
     #dictionary to keep track of stats in every run (for Json later)
@@ -233,12 +263,12 @@ qtable200 = {}     # global Q table
 #amount of training
 TRAINING = 0
 
-
+# train the tables and add to a file
 def train():
     global qtable50,qtable100,qtable200
-    qtable50 = trainer(50)
-    qtable100 = trainer(100)
-    qtable200 = trainer(200)
+    qtable50 = trainer(50,"qtable50.dat.gz")
+    qtable100 = trainer(100,"qtable100.dat.gz")
+    qtable200 = trainer(200,"qtable200.dat.gz")
 
 def get_table(training):
     match training:
@@ -256,6 +286,9 @@ def move_board_ql(board, turn, training):
     #get global variables
     global Statistics_QL, qtable
 
+    #Set the player and opponent turns
+    set_player_opponent(turn)
+
     #get stats
     Statistics_QL = set_stats()
 
@@ -269,7 +302,7 @@ def move_board_ql(board, turn, training):
     qtable = get_table(training)
 
     #choose a move with the trained Q-table
-    child_node,key = q_play(root_node,qtable)
+    child_node,key = q_play(root_node,qtable,False)
 
     #check for valid moves
     if child_node is None:
@@ -283,16 +316,21 @@ def move_board_ql(board, turn, training):
     #return the board with the new move
     return child_node.state
 
-def q_play(parent_node,qtable):
+def q_play(parent_node,qtable,explore):
     next_child = TreeNode.GetNeighbourMoves(parent_node.state, parent_node.level)
     if not next_child:
         return None, None
+    
+    #Only explore randomly during training!
+    if (explore):
+        exploit = random.uniform(0, 1) >= epsilon 
+    else:
+        exploit = True
 
-    exploit = random.uniform(0, 1) >= epsilon
     if not exploit:
         state = random.choice(next_child)
         key = str(parent_node.level) + str(parent_node.state) + str(state)
-        if key not in qtable:
+        if (key not in qtable) and explore:
             qtable[key] = 0.0
         return TreeNode.TreeNode(state, parent_node, parent_node.turn ^ 1, parent_node.level ^ 1), key
     else:
@@ -301,7 +339,7 @@ def q_play(parent_node,qtable):
         best_q = -float('inf')
         for state in next_child:
             key = str(parent_node.level) + str(parent_node.state) + str(state)
-            if key not in qtable:
+            if (key not in qtable) and explore:
                 qtable[key] = 0.0
             if qtable[key] > best_q:
                 best_q = qtable[key]
@@ -344,12 +382,11 @@ def q_update(parent_node, last_state_action, qtable):
         qtable[last_state_action] += alpha * (reward + gamma * max_next - qtable[last_state_action])
     return reward
 
-def trainer(training):
+#Train the q table, then save to the file
+def trainer(training,filename):
+
+    #start with a fresh table
     qtable = {}
-    if os.path.exists("qplay.dat.gz"):
-        with gzip.open("qplay.dat.gz", "rb") as f:
-            qtable = pickle.load(f)
-    print(f"Loaded qtable: {len(qtable)} entries")
 
     n = training #the times of trainning
     draw = qlearn = mcts = 0
@@ -362,7 +399,7 @@ def trainer(training):
 
         while True:
             # Q turn
-            curr_node, last_action = q_play(curr_node,qtable)
+            curr_node, last_action = q_play(curr_node,qtable,True)
             if curr_node is None:
                 draw += 1
                 break
@@ -386,8 +423,8 @@ def trainer(training):
                 reward_episode[i] += q_update(curr_node, last_action,qtable)
                 break
 
-    # Save trained Q table
-    with gzip.open("qplay.dat.gz", "wb") as f:
+    # Save freshly trained Q table
+    with gzip.open(filename, "wb") as f:
         pickle.dump(qtable, f, protocol=pickle.HIGHEST_PROTOCOL)
 
     return qtable
