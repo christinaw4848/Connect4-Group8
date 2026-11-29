@@ -35,7 +35,7 @@ fetch('./results-files.json')
         });
     }));
   })
-  // Creates a chart for every result in the results file
+  // Creates charts for every result in the results file
   .then(function(resultSets) {
     let chartIndex = 0;
     resultSets.forEach(function(results) {
@@ -74,91 +74,73 @@ function createChart(result, index) {
   const heading = document.createElement('h2');
   const chartArea = document.createElement('div');
   const canvas = document.createElement('canvas');
+  const startingPositionChartArea = document.createElement('div');
+  const startingPositionCanvas = document.createElement('canvas');
 
   card.className = 'chart-card';
   heading.id = `chart-title-${index}`;
   heading.textContent = title;
   chartArea.className = 'chart-canvas';
   chartArea.appendChild(canvas);
+  startingPositionChartArea.className = 'chart-canvas starting-position-chart';
+  startingPositionChartArea.appendChild(startingPositionCanvas);
   card.appendChild(heading);
   card.appendChild(chartArea);
+  card.appendChild(startingPositionChartArea);
   chartsContainer.appendChild(card);
 
-  // Create chart using Chart.js
+  // Create charts using Chart.js
+  // Pie chart displaying the number of wins for each agent and the number of draws
   new Chart(canvas, {
-    type: 'bar',
+    type: 'pie',
     data: {
       labels: [
-        `${config.agent_1} (${metricType1} ${config.agent_metric_1})`,
-        `${config.agent_2} (${metricType2} ${config.agent_metric_2})`
+        `${config.agent_1} Wins (${metricType1} ${config.agent_metric_1})`,
+        `${config.agent_2} Wins(${metricType2} ${config.agent_metric_2})`,
+        `Draws`
       ],
+      datasets: [ {
+        data: [result.agent_1.wins, result.agent_2.wins, result.agent_1.draws],
+        backgroundColor: [
+        'rgba(248, 92, 214, 0.8)',
+        'rgba(99, 203, 255, 0.8)',
+        'rgba(151, 32, 202, 0.8)'
+      ]
+      }]
+    },
+    options: {
+      animation: {
+        animateRotate: true
+      }
+    }
+  })
+
+  // Bar chart displaying number of wins for the starting player
+  new Chart(startingPositionCanvas, {
+    type: 'bar',
+    data: {
+      labels: ['First-Player Wins'],
       datasets: [
         {
-          label: 'Wins',
-          data: [result.agent_1.wins, result.agent_2.wins],
-          backgroundColor: [
-            'rgba(192, 75, 167, 0.2)',
-            'rgba(99, 245, 255, 0.2)'
-          ],
-          borderColor: [
-            'rgb(192, 75, 157)',
-            'rgb(99, 219, 255)'
-          ],
-          borderWidth: 1
-        },
-        {
-          label: 'Losses',
-          data: [result.agent_1.losses, result.agent_2.losses],
-          backgroundColor: [
-            'rgba(0, 122, 208, 0.2)',
-            'rgba(255, 232, 99, 0.2)'
-          ],
-          borderColor: [
-            'rgb(75, 139, 192)',
-            'rgb(255, 213, 99)'
-          ],
-          borderWidth: 1
-        },
-        {
-          label: 'Draws',
-          data: [result.agent_1.draws, result.agent_2.draws],
-          backgroundColor: [
-            'rgba(157, 75, 192, 0.2)',
-            'rgba(112, 255, 99, 0.2)'
-          ],
-          borderColor: [
-            'rgb(126, 75, 192)',
-            'rgb(98, 201, 73)'
-          ],
+          label: 'First-player wins',
+          data: [result.starting_position.first_player_wins],
+          backgroundColor: 'rgba(192, 174, 75, 0.8)',
+          borderColor: 'rgb(192, 151, 75)',
           borderWidth: 1
         }
       ]
     },
     options: {
+      indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
         legend: {
-          labels: {
-            generateLabels: function(chart) {
-              return chart.data.datasets.flatMap(function(dataset, datasetIndex) {
-                return chart.data.labels.map(function(agentLabel, dataIndex) {
-                  return {
-                    text: `${dataset.label} - ${agentLabel}`,
-                    fillStyle: dataset.backgroundColor[dataIndex],
-                    strokeStyle: dataset.borderColor[dataIndex],
-                    lineWidth: dataset.borderWidth,
-                    datasetIndex: datasetIndex,
-                  };
-                });
-              });
-            }
-          },
-          onClick: function() {}
+          display: false
         }
       },
       scales: {
-        y: {
+        x: {
           min: 0,
           max: 6,
           beginAtZero: true,
@@ -168,6 +150,87 @@ function createChart(result, index) {
         }
       }
     }
+  })
+
+  const metricAgentLabels = [
+    `${config.agent_1} (${metricType1} ${config.agent_metric_1})`,
+    `${config.agent_2} (${metricType2} ${config.agent_metric_2})`
+  ];
+  const metricCharts = [
+    {
+      title: 'Average Runtime (seconds)',
+      values: [result.agent_1.average_runtime, result.agent_2.average_runtime],
+      precision: 2
+    },
+    {
+      title: 'Average Plies',
+      values: [result.agent_1.average_plies, result.agent_2.average_plies],
+      precision: 0
+    },
+    {
+      title: 'Total Runtime (seconds)',
+      values: [result.agent_1.total_runtime, result.agent_2.total_runtime],
+      precision: 2
+    },
+    {
+      title: 'Total Plies',
+      values: [result.agent_1.total_plies, result.agent_2.total_plies],
+      precision: 0
+    }
+  ];
+
+  metricCharts.forEach(function(metric) {
+    const metricHeading = document.createElement('h3');
+    const metricChartArea = document.createElement('div');
+    const metricCanvas = document.createElement('canvas');
+
+    metricHeading.className = 'metric-chart-title';
+    metricHeading.textContent = metric.title;
+    metricChartArea.className = 'chart-canvas metric-chart';
+    metricCanvas.setAttribute('aria-label', metric.title);
+    metricChartArea.appendChild(metricCanvas);
+    card.appendChild(metricHeading);
+    card.appendChild(metricChartArea);
+
+    new Chart(metricCanvas, {
+      type: 'bar',
+      data: {
+        labels: metricAgentLabels,
+        datasets: [
+          {
+            label: metric.title,
+            data: metric.values,
+            backgroundColor: [
+              'rgba(97, 192, 75, 0.6)',
+              'rgba(255, 185, 99, 0.6)'
+            ],
+            borderColor: [
+              'rgb(75, 192, 79)',
+              'rgb(255, 177, 99)'
+            ],
+            borderWidth: 1
+          }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          }
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            ticks: {
+              precision: metric.precision
+            }
+          }
+        }
+      }
+    });
   });
 }
 

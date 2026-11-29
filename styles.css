@@ -39,3 +39,16 @@ body{
     position: relative;
     height: 320px;
 }
+
+.starting-position-chart{
+    height: 140px;
+}
+
+.metric-chart-title{
+    margin: 16px 0 8px;
+    font-size: 0.95rem;
+}
+
+.metric-chart{
+    height: 160px;
+}
