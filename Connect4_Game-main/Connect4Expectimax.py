@@ -50,6 +50,7 @@ BLACK = (0, 0, 0)
 RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
 
+# TreeNode class from original MCTS baseline
 class TreeNode:
     def __init__(self, state, parent, turn, level):
         self.state = state
@@ -61,11 +62,11 @@ class TreeNode:
         self.Poss_Child = GetNeighbourMoves(state, level)
         self.level = level
 
-
+# Standard Connect 4 board dimensions
 Rows = 6
 Cols = 7
 
-# This function check if the game is draw
+# This function checks if the game is a draw
 # it returns False if anyone player has won
 # and if the game can be continued and none won
 # else it returns true
