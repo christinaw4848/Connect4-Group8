@@ -75,11 +75,9 @@ def new_minimax_stats():
         "search_runtime": 0.0,    # seconds spent choosing the move
     }
 
-
 def get_minimax_stats():
     # Let other files (e.g. the AI-vs-AI runner) read the last search's stats
     return Statistics_Minimax
-
 
 # BOARD HELPERS
 

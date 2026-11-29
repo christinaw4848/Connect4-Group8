@@ -61,8 +61,6 @@ def set_max_depth(depth):
      global Depth_Limit
      Depth_Limit = depth
 
-
-
 def alpha_beta(node, depth, alpha, beta):
 
     # There is no leaf node! Only min and max. A "leaf" is when a win or a loss happens or tie or when max depth is reached
@@ -564,12 +562,3 @@ def get_utility_blocking(board, turn, empty_positions,player_count,opponent_coun
 
     #return blocking score
     return curr_score
-
-
-# ******** MAIN **********
-
-def main():
-    print("ayoooooo")
-
-if __name__ == '__main__':
-    main()

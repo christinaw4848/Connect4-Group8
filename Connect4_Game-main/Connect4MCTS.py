@@ -44,12 +44,11 @@ def set_stats():
 def get_stats():
     return Statistics_MCTS
 
-
+#set player and opponent
 def set_player_opponent(player):
      global AI_PLAYER,OPPONENT
      AI_PLAYER = player
      OPPONENT = (player+1)%2
-
 
 #NOT USED
 # This is a function to simulate the game for human player
@@ -67,7 +66,6 @@ def human_player(current_node, board, turn, col):
     board = board_cpy
 
     return TreeNode.TreeNode(board, current_node, turn^1)
-
 
 # Function for selection in MCTS
 # it selects the child which has the best uct score and returns it
@@ -151,44 +149,6 @@ def simulation(board, turn):
     #It's a draw!
     return 3
 
-#NOT USED
-# simulate random games
-def seven_simulation(board, turn):
-
-    # track results
-    results = [0, 0, 0]
-
-    # "volley" of 7 games
-    for i in range(7):
-        new_board = copy.deepcopy(board)
-        #need to reset turn
-        curr_turn = turn
-
-        for j in range(Cols*Rows):
-            moves = TreeNode.GetNeighbourMoves(new_board, curr_turn)
-            if not moves:
-                break
-            if j == 0 and i < len(moves):
-                new_board = moves[i]
-            else:
-                new_board = random.choice(moves)
-            if (Board.check_win_draw(new_board)!=2):
-                break
-            curr_turn = curr_turn ^ 1
-        check = Board.check_win_draw(new_board)
-
-        #it considers a draw as 2
-        if(check == 3):
-            check=2
-        results[check] += 1
-
-    # tied, return draw
-    if results[0] == results[1]:
-        return 2
-    else:
-        return results.index(max(results))
-
-
 #MCTS 
 def islegal(board,col):
     return board[0][col] == 2
@@ -244,8 +204,6 @@ def mcts_n(parent_node, n):
             return child_node
        
     return max_child
-
-
 
 def old_mcts_n(parent_node, n):
 

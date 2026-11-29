@@ -32,10 +32,10 @@ def set_player_opponent(player):
 
 #Need to load all the tables!
 def load_tables():
-    global qtable50, qtable100, qtable200
-    qtable50 = load_existing_table("qtable50.dat.gz")
-    qtable100 = load_existing_table("qtable100.dat.gz")
-    qtable200 = load_existing_table("qtable200.dat.gz")
+    global qtable500, qtable1000, qtable2000
+    qtable500 = load_existing_table("qtable500.dat.gz")
+    qtable1000 = load_existing_table("qtable1000.dat.gz")
+    qtable2000 = load_existing_table("qtable2000.dat.gz")
 
 def load_existing_table(filename):
     #to hold the loaded table
@@ -43,9 +43,7 @@ def load_existing_table(filename):
 
     #check if the file with the table exists
     if not os.path.exists(filename):
-        raise FileNotFoundError(
-            f"Missing trained Q-table: {filename}"
-        )
+        return {}
 
     #open the table
     with gzip.open(filename, "rb") as f:
@@ -89,29 +87,29 @@ def human_player(current_node, board, turn):
 gamma = 0.7     # discount factor
 epsilon = 0.3   # exploration rate
 alpha = 0.8     # learning rate
-qtable50 = {}     # global Q table
-qtable100 = {}     # global Q table
-qtable200 = {}     # global Q table
+qtable500 = {}     # global Q table
+qtable1000 = {}     # global Q table
+qtable2000 = {}     # global Q table
 
 #amount of training
 TRAINING = 0
 
 # train the tables and add to a file
 def train():
-    global qtable50,qtable100,qtable200
-    qtable50 = trainer(50,"qtable50.dat.gz")
-    qtable100 = trainer(100,"qtable100.dat.gz")
-    qtable200 = trainer(200,"qtable200.dat.gz")
+    global qtable500,qtable1000,qtable2000
+    qtable500 = trainer(500,"qtable500.dat.gz")
+    qtable1000 = trainer(1000,"qtable1000.dat.gz")
+    qtable2000 = trainer(2000,"qtable2000.dat.gz")
 
 #function
 def get_table(training):
     match training:
-        case 50:
-            return qtable50
-        case 100:
-            return qtable100
-        case 200:
-            return qtable200
+        case 500:
+            return qtable500
+        case 1000:
+            return qtable1000
+        case 2000:
+            return qtable2000
         case _:
             raise ValueError(f"Dunno training: {training}")
 
@@ -134,6 +132,7 @@ def move_board_ql(board, turn, training):
     root_node = TreeNode.TreeNode(copy.deepcopy(board),None,turn)
 
     #get the trained q-table
+    load_tables()
     qtable = get_table(training)
 
     #choose a move with the trained Q-table
@@ -240,33 +239,11 @@ def q_update(parent_node, last_state_action, qtable):
         qtable[last_state_action] += alpha * (reward + gamma * max_next - qtable[last_state_action])
     return reward
 
-
-#Keep track of previous updates (by: AI)
-#Needed AI to write this. Wasn't sure why Q-learning was losing, its
-# cause it wasn't keeping track of previous moves
-def update_episode(history, reward, qtable):
-
-    #for each key in the history
-    for key in reversed(history):
-
-        #get the old q-value from the curr q-table
-        old_q = qtable.get(key, 0.0)
-
-        #update so that the history of rewards are kept track of
-        qtable[key] += alpha * (reward - old_q)
-
-        #take decay into account...
-        reward *= gamma
-
 #Train the q table, then save to the file
 def trainer(training,filename):
 
     #start with a fresh table
     qtable = {}
-
-    #keep track of previous moves!
-    episode_history = []
-
 
     n = training #the times of trainning
     draw = qlearn = mcts = 0
@@ -281,70 +258,73 @@ def trainer(training,filename):
         #Set player and opponent
         set_player_opponent(i%2)
 
-        #Keep track of the turns + rewards
+        #Keep track of the turns
         turn = 0
-        reward = 0
 
         #set up the board
         board = Board.create_board()
 
         #set up current node
         curr_node = TreeNode.TreeNode(board, None, 0)
+        
+        # Keep track of the last Q-learning action
+        last_action = None
 
-        #play QL vs MCTS (alternating first players)
         while True:
 
-            #QL player
-            if (turn == AI_PLAYER):
-                # Q turn
-                curr_node, last_action = q_play(curr_node,qtable,True)
+            # Q-LEARNING TURN
+            if turn == AI_PLAYER:
 
-                # a draw!
+                curr_node, last_action = q_play(curr_node, qtable, True)
+
                 if curr_node is None:
                     draw += 1
-                    reward = -5.0
-
-                    #update the reward history + current reward
-                    reward_episode[i] += reward
-                    update_episode(episode_history, reward, qtable)
                     break
 
-                #keep track of the reward history!!
-                episode_history.append(last_action)
-                #reward_episode[i] += q_update(curr_node, last_action,qtable)
+                # Check whether Q-learning won immediately
+                win_draw = Board.check_win_draw(curr_node.state)
 
-            #mcts player    
-            if (turn == OPPONENT):
+                if win_draw != 2:
+                    reward_episode[i] += q_update(
+                        curr_node, last_action, qtable
+                    )
 
-                # MCTS turn
-                curr_node = Connect4MCTS.ql_training_mcts(curr_node.state, turn%2, 50)
+                    if win_draw == AI_PLAYER:
+                        qlearn += 1
+                    elif win_draw == OPPONENT:
+                        mcts += 1
+                    else:
+                        draw += 1
 
-            #Check winning
-            win_draw = Board.check_win_draw(curr_node.state)
+                    break
 
-            #draw!
-            if win_draw == 3:
-                draw += 1
-                reward = -5
+            # MCTS TURN
+            else:
 
-            #curr AI won
-            if win_draw == AI_PLAYER:
-                qlearn += 1
-                reward = 100
+                curr_node = Connect4MCTS.ql_training_mcts(
+                    curr_node.state, turn, 100
+                )
 
-            #opponent won
-            if win_draw == OPPONENT:
-                mcts += 1
-                reward = -100
-            #reward_episode[i] += q_update(curr_node, last_action,qtable)
-            #update_episode(episode_history, reward, qtable)
+                # IMPORTANT:
+                # Update AFTER MCTS has responded!
+                reward_episode[i] += q_update(
+                    curr_node, last_action, qtable
+                )
 
-            #update current + previous
-            reward_episode[i] += reward
-            update_episode(episode_history, reward, qtable)
-            break
-            
-        #next turn
+                win_draw = Board.check_win_draw(curr_node.state)
+
+                if win_draw != 2:
+
+                    if win_draw == AI_PLAYER:
+                        qlearn += 1
+                    elif win_draw == OPPONENT:
+                        mcts += 1
+                    else:
+                        draw += 1
+
+                    break
+
+            # Switch players
             turn = turn ^ 1
 
     # Save freshly trained Q table
@@ -352,6 +332,7 @@ def trainer(training,filename):
         pickle.dump(qtable, f, protocol=pickle.HIGHEST_PROTOCOL)
 
     return qtable
+
 
 
 def main():

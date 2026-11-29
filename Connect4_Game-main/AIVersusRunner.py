@@ -244,8 +244,11 @@ def calculate_config_averages(curr_stats,games_played):
 # ******** MAIN **********
 
 #4 minutes to run (can split to more mains or transfer to more mains grrr)
-#Alpha-beta metric: 2,4,6
+#Alpha-beta metric: 2,4,5
 #Minimax metric: 2,4,5
+#Expectimax metric: 2,3,4
+#MCTS: 100,200,500
+#QL: 50,100,200
 
 
 #Alba-beta vs ALL mains 
@@ -331,21 +334,18 @@ def main_ab_vs_ql():
 
     print("\nAB VS QL RUNNING")
 
-    print("\nTraining")
-    Connect4QL.train()
-    
     # ***** AB  VS  QL ********* 
-    AGENT_vs_AGENT("Alpha-Beta",2,"Q-Learning",50)
-    AGENT_vs_AGENT("Alpha-Beta",2,"Q-Learning",100)
-    AGENT_vs_AGENT("Alpha-Beta",2,"Q-Learning",200)
+    AGENT_vs_AGENT("Alpha-Beta",2,"Q-Learning",500)
+    AGENT_vs_AGENT("Alpha-Beta",2,"Q-Learning",1000)
+    AGENT_vs_AGENT("Alpha-Beta",2,"Q-Learning",2000)
 
-    AGENT_vs_AGENT("Alpha-Beta",4,"Q-Learning",50)
-    AGENT_vs_AGENT("Alpha-Beta",4,"Q-Learning",100)
-    AGENT_vs_AGENT("Alpha-Beta",4,"Q-Learning",200)
+    AGENT_vs_AGENT("Alpha-Beta",4,"Q-Learning",500)
+    AGENT_vs_AGENT("Alpha-Beta",4,"Q-Learning",1000)
+    AGENT_vs_AGENT("Alpha-Beta",4,"Q-Learning",2000)
 
-    AGENT_vs_AGENT("Alpha-Beta",6,"Q-Learning",50)
-    AGENT_vs_AGENT("Alpha-Beta",6,"Q-Learning",100)
-    AGENT_vs_AGENT("Alpha-Beta",6,"Q-Learning",200)
+    AGENT_vs_AGENT("Alpha-Beta",6,"Q-Learning",500)
+    AGENT_vs_AGENT("Alpha-Beta",6,"Q-Learning",1000)
+    AGENT_vs_AGENT("Alpha-Beta",6,"Q-Learning",2000)
 
     save_statistics("AB_vs_QL_results.json")
 
@@ -394,16 +394,16 @@ def main_minmax_vs_mcts():
     
     # ***** MINIMAX  VS  MCTS ********* 
     AGENT_vs_AGENT("Minimax",2,"MCTS",100)
-    AGENT_vs_AGENT("Minimax",2,"MCTS",1000)
-    AGENT_vs_AGENT("Minimax",2,"MCTS",2000)
+    AGENT_vs_AGENT("Minimax",2,"MCTS",200)
+    AGENT_vs_AGENT("Minimax",2,"MCTS",500)
 
     AGENT_vs_AGENT("Minimax",4,"MCTS",100)
-    AGENT_vs_AGENT("Minimax",4,"MCTS",1000)
-    AGENT_vs_AGENT("Minimax",4,"MCTS",2000)
+    AGENT_vs_AGENT("Minimax",4,"MCTS",200)
+    AGENT_vs_AGENT("Minimax",4,"MCTS",500)
 
     AGENT_vs_AGENT("Minimax",5,"MCTS",100)
-    AGENT_vs_AGENT("Minimax",5,"MCTS",1000)
-    AGENT_vs_AGENT("Minimax",5,"MCTS",2000)
+    AGENT_vs_AGENT("Minimax",5,"MCTS",200)
+    AGENT_vs_AGENT("Minimax",5,"MCTS",500)
 
     save_statistics("MINMAX_vs_MCTS_results.json")
     
@@ -413,17 +413,17 @@ def main_minmax_vs_ql():
     print("\nMINMAX VS QL")
     
     # ***** MINIMAX  VS  QL ********* 
-    AGENT_vs_AGENT("Minimax",2,"Q-Learning",50)
-    AGENT_vs_AGENT("Minimax",2,"Q-Learning",100)
-    AGENT_vs_AGENT("Minimax",2,"Q-Learning",200)
+    AGENT_vs_AGENT("Minimax",2,"Q-Learning",500)
+    AGENT_vs_AGENT("Minimax",2,"Q-Learning",1000)
+    AGENT_vs_AGENT("Minimax",2,"Q-Learning",2000)
 
-    AGENT_vs_AGENT("Minimax",4,"Q-Learning",50)
-    AGENT_vs_AGENT("Minimax",4,"Q-Learning",100)
-    AGENT_vs_AGENT("Minimax",4,"Q-Learning",200)
+    AGENT_vs_AGENT("Minimax",4,"Q-Learning",500)
+    AGENT_vs_AGENT("Minimax",4,"Q-Learning",1000)
+    AGENT_vs_AGENT("Minimax",4,"Q-Learning",2000)
 
-    AGENT_vs_AGENT("Minimax",5,"Q-Learning",50)
-    AGENT_vs_AGENT("Minimax",5,"Q-Learning",100)
-    AGENT_vs_AGENT("Minimax",5,"Q-Learning",200)
+    AGENT_vs_AGENT("Minimax",5,"Q-Learning",500)
+    AGENT_vs_AGENT("Minimax",5,"Q-Learning",1000)
+    AGENT_vs_AGENT("Minimax",5,"Q-Learning",2000)
 
     save_statistics("MINMAX_vs_QL_results.json")
     
@@ -453,16 +453,16 @@ def main_exp_vs_mcts():
     
     # ***** EXP  VS  EXP ********* 
     AGENT_vs_AGENT("Expectimax",2,"MCTS",100)
-    AGENT_vs_AGENT("Expectimax",2,"MCTS",1000)
-    AGENT_vs_AGENT("Expectimax",2,"MCTS",2000)
+    AGENT_vs_AGENT("Expectimax",2,"MCTS",200)
+    AGENT_vs_AGENT("Expectimax",2,"MCTS",500)
 
     AGENT_vs_AGENT("Expectimax",3,"MCTS",100)
-    AGENT_vs_AGENT("Expectimax",3,"MCTS",1000)
-    AGENT_vs_AGENT("Expectimax",3,"MCTS",2000)
+    AGENT_vs_AGENT("Expectimax",3,"MCTS",200)
+    AGENT_vs_AGENT("Expectimax",3,"MCTS",500)
 
     AGENT_vs_AGENT("Expectimax",4,"MCTS",100)
-    AGENT_vs_AGENT("Expectimax",4,"MCTS",1000)
-    AGENT_vs_AGENT("Expectimax",4,"MCTS",2000)
+    AGENT_vs_AGENT("Expectimax",4,"MCTS",200)
+    AGENT_vs_AGENT("Expectimax",4,"MCTS",500)
 
     save_statistics("EXP_vs_MCTS_results.json")
     
@@ -472,15 +472,15 @@ def main_exp_vs_ql():
     print("\nEXP VS QL RUNNING")
     
     # ***** EXP  VS  QL ********* 
-    AGENT_vs_AGENT("Expectimax",2,"Q-Learning",100)
+    AGENT_vs_AGENT("Expectimax",2,"Q-Learning",500)
     AGENT_vs_AGENT("Expectimax",2,"Q-Learning",1000)
     AGENT_vs_AGENT("Expectimax",2,"Q-Learning",2000)
 
-    AGENT_vs_AGENT("Expectimax",3,"Q-Learning",100)
+    AGENT_vs_AGENT("Expectimax",3,"Q-Learning",500)
     AGENT_vs_AGENT("Expectimax",3,"Q-Learning",1000)
     AGENT_vs_AGENT("Expectimax",3,"Q-Learning",2000)
 
-    AGENT_vs_AGENT("Expectimax",4,"Q-Learning",100)
+    AGENT_vs_AGENT("Expectimax",4,"Q-Learning",500)
     AGENT_vs_AGENT("Expectimax",4,"Q-Learning",1000)
     AGENT_vs_AGENT("Expectimax",4,"Q-Learning",2000)
 
@@ -496,13 +496,13 @@ def main_mcts_vs_mcts():
     
     # ***** MCTS  VS  MCTS ********* 
     AGENT_vs_AGENT("MCTS",100,"MCTS",100)
-    AGENT_vs_AGENT("MCTS",100,"MCTS",1000)
-    AGENT_vs_AGENT("MCTS",100,"MCTS",2000)
+    AGENT_vs_AGENT("MCTS",100,"MCTS",200)
+    AGENT_vs_AGENT("MCTS",100,"MCTS",500)
 
-    AGENT_vs_AGENT("MCTS",1000,"MCTS",1000)
-    AGENT_vs_AGENT("MCTS",1000,"MCTS",2000)
+    AGENT_vs_AGENT("MCTS",200,"MCTS",200)
+    AGENT_vs_AGENT("MCTS",200,"MCTS",500)
 
-    AGENT_vs_AGENT("MCTS",2000,"MCTS",2000)
+    AGENT_vs_AGENT("MCTS",500,"MCTS",500)
 
     save_statistics("MCTS_vs_MCTS_results.json")
     
@@ -512,17 +512,17 @@ def main_mcts_vs_ql():
     print("\nMCTS VS QL")
     
     # ***** MCTS  VS  QL ********* 
-    AGENT_vs_AGENT("MCTS",100,"Q-Learning",100)
+    AGENT_vs_AGENT("MCTS",100,"Q-Learning",500)
     AGENT_vs_AGENT("MCTS",100,"Q-Learning",1000)
     AGENT_vs_AGENT("MCTS",100,"Q-Learning",2000)
 
-    AGENT_vs_AGENT("MCTS",1000,"Q-Learning",100)
-    AGENT_vs_AGENT("MCTS",1000,"Q-Learning",1000)
-    AGENT_vs_AGENT("MCTS",1000,"Q-Learning",2000)
+    AGENT_vs_AGENT("MCTS",200,"Q-Learning",500)
+    AGENT_vs_AGENT("MCTS",200,"Q-Learning",1000)
+    AGENT_vs_AGENT("MCTS",200,"Q-Learning",2000)
 
-    AGENT_vs_AGENT("MCTS",2000,"Q-Learning",100)
-    AGENT_vs_AGENT("MCTS",2000,"Q-Learning",1000)
-    AGENT_vs_AGENT("MCTS",2000,"Q-Learning",2000)
+    AGENT_vs_AGENT("MCTS",500,"Q-Learning",500)
+    AGENT_vs_AGENT("MCTS",500,"Q-Learning",1000)
+    AGENT_vs_AGENT("MCTS",500,"Q-Learning",2000)
 
     save_statistics("MCTS_vs_QL_results.json")
     
@@ -532,9 +532,9 @@ def main_ql_vs_ql():
     print("\nQL VS QL")
     
     # ***** MCTS  VS  QL ********* 
-    AGENT_vs_AGENT("Q-Learning",100,"Q-Learning",100)
-    AGENT_vs_AGENT("Q-Learning",100,"Q-Learning",1000)
-    AGENT_vs_AGENT("Q-Learning",100,"Q-Learning",2000)
+    AGENT_vs_AGENT("Q-Learning",500,"Q-Learning",500)
+    AGENT_vs_AGENT("Q-Learning",500,"Q-Learning",1000)
+    AGENT_vs_AGENT("Q-Learning",500,"Q-Learning",2000)
 
     AGENT_vs_AGENT("Q-Learning",1000,"Q-Learning",1000)
     AGENT_vs_AGENT("Q-Learning",1000,"Q-Learning",2000)
@@ -546,47 +546,66 @@ def main_ql_vs_ql():
     print("\nQL VS QL SAVED")
 
 
-if __name__ == '__main__':  
-
+if __name__ == '__main__': 
     #AB
     
-    #p1 = multiprocessing.Process(target=main_ab_vs_ab)
-    #p2 = multiprocessing.Process(target=main_ab_vs_minmax)
-    #p3 = multiprocessing.Process(target=main_ab_vs_exp)
-
-    #p1 = multiprocessing.Process(target=main_ab_vs_mcts)
-    p1 = multiprocessing.Process(target=main_ab_vs_ql)
+    p1 = multiprocessing.Process(target=main_ab_vs_ab)
+    p2 = multiprocessing.Process(target=main_ab_vs_minmax)
+    p3 = multiprocessing.Process(target=main_ab_vs_exp)
+    p4 = multiprocessing.Process(target=main_ab_vs_mcts)
+    p5 = multiprocessing.Process(target=main_ab_vs_ql)
 
     #MINMAX
 
-    #p6 = multiprocessing.Process(target=main_minmax_vs_minmax)
-    #p7 = multiprocessing.Process(target=main_minmax_vs_exp)
-    #p8 = multiprocessing.Process(target=main_minmax_vs_mcts)
-    #p9 = multiprocessing.Process(target=main_minmax_vs_ql)
+    p6 = multiprocessing.Process(target=main_minmax_vs_minmax)
+    p7 = multiprocessing.Process(target=main_minmax_vs_exp)
+    p8 = multiprocessing.Process(target=main_minmax_vs_mcts)
+    p9 = multiprocessing.Process(target=main_minmax_vs_ql)
     
     #EXP
 
-    #p10 = multiprocessing.Process(target=main_exp_vs_exp)
-    #p11 = multiprocessing.Process(target=main_exp_vs_mcts)
-    #p12 = multiprocessing.Process(target=main_exp_vs_ql)
+    p10 = multiprocessing.Process(target=main_exp_vs_exp)
+    p11 = multiprocessing.Process(target=main_exp_vs_mcts)
+    p12 = multiprocessing.Process(target=main_exp_vs_ql)
 
+    #MCTS
 
-    #p13 = multiprocessing.Process(target=main_mcts_vs_mcts)
-    #p14 = multiprocessing.Process(target=main_mcts_vs_ql)
-    #p15 = multiprocessing.Process(target=main_ql_vs_ql)
+    p13 = multiprocessing.Process(target=main_mcts_vs_mcts)
+    p14 = multiprocessing.Process(target=main_mcts_vs_ql)
+
+    #QL
+
+    p15 = multiprocessing.Process(target=main_ql_vs_ql)
 
     p1.start()
-    #p2.start()
-    #p3.start()
-    #p6.start()
-    #p7.start()
-    #p10.start()
+    p2.start()
+    p3.start()
+    p4.start()
+    p5.start()
+    p6.start()
+    p7.start()
+    p8.start()
+    p9.start()
+    p10.start()
+    p11.start()
+    p12.start()
+    p13.start()
+    p14.start()
+    p15.start()
 
 
     p1.join()
-    #p2.join()
-    #p3.join()
-    #p6.join()
-    #p7.join()
-    #p10.join()
-
+    p2.join()
+    p3.join()
+    p4.join()
+    p5.join()
+    p6.join()
+    p7.join()
+    p8.join()
+    p9.join()
+    p10.join()
+    p11.join()
+    p12.join()
+    p13.join()
+    p14.join()
+    p15.join()
