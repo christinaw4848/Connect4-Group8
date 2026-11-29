@@ -6,8 +6,11 @@ import Board
 
 WIN_SCORE = 100000
 
+# ******** NEW EVALUATION (MINIMAX) FUNCTION **********
+
+
 def score_window(window, player):
-    """Score one group of 4 cells from `player`'s point of view."""
+    #Score one group of 4 cells from `player`'s point of view.
     opponent = player ^ 1
     mine = window.count(player)
     theirs = window.count(opponent)
@@ -33,7 +36,7 @@ def score_window(window, player):
     return 0  # all 4 cells empty
 
 def evaluate(board, player):
-    """Heuristic value of a non-terminal board for `player`."""
+    #Heuristic value of a non-terminal board for `player`.
     score = 0
 
     # Centre column control: centre pieces belong to the most windows

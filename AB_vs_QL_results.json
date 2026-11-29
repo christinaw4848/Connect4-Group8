@@ -12,9 +12,9 @@
             "losses": 0,
             "draws": 0,
             "win_rate": 100.0,
-            "average_runtime": 0.010958541495104631,
+            "average_runtime": 0.03203784682167073,
             "average_plies": 6.5,
-            "total_runtime": 0.06575124897062778,
+            "total_runtime": 0.19222708093002439,
             "total_plies": 39
         },
         "agent_2": {
@@ -22,9 +22,9 @@
             "losses": 6,
             "draws": 0,
             "win_rate": 0.0,
-            "average_runtime": 0.38577167375478894,
+            "average_runtime": 0.46277974999975413,
             "average_plies": 6.0,
-            "total_runtime": 2.3146300425287336,
+            "total_runtime": 2.776678499998525,
             "total_plies": 36
         },
         "starting_position": {
@@ -45,9 +45,9 @@
             "losses": 0,
             "draws": 0,
             "win_rate": 100.0,
-            "average_runtime": 0.053293083872025214,
+            "average_runtime": 0.051685374889833234,
             "average_plies": 6.5,
-            "total_runtime": 0.31975850323215127,
+            "total_runtime": 0.3101122493389994,
             "total_plies": 39
         },
         "agent_2": {
@@ -55,9 +55,9 @@
             "losses": 6,
             "draws": 0,
             "win_rate": 0.0,
-            "average_runtime": 0.29825525703684735,
+            "average_runtime": 0.3115186119296898,
             "average_plies": 6.0,
-            "total_runtime": 1.7895315422210842,
+            "total_runtime": 1.869111671578139,
             "total_plies": 36
         },
         "starting_position": {
@@ -78,9 +78,9 @@
             "losses": 0,
             "draws": 0,
             "win_rate": 100.0,
-            "average_runtime": 0.013352452001223961,
+            "average_runtime": 0.029712930826159816,
             "average_plies": 7.0,
-            "total_runtime": 0.08011471200734377,
+            "total_runtime": 0.1782775849569589,
             "total_plies": 42
         },
         "agent_2": {
@@ -88,9 +88,9 @@
             "losses": 6,
             "draws": 0,
             "win_rate": 0.0,
-            "average_runtime": 0.28096209024079144,
+            "average_runtime": 0.33477988206626225,
             "average_plies": 6.5,
-            "total_runtime": 1.6857725414447486,
+            "total_runtime": 2.0086792923975736,
             "total_plies": 39
         },
         "starting_position": {
@@ -111,9 +111,9 @@
             "losses": 0,
             "draws": 0,
             "win_rate": 100.0,
-            "average_runtime": 0.48288972210139036,
+            "average_runtime": 0.4698304023671274,
             "average_plies": 6.5,
-            "total_runtime": 2.897338332608342,
+            "total_runtime": 2.8189824142027646,
             "total_plies": 39
         },
         "agent_2": {
@@ -121,9 +121,9 @@
             "losses": 6,
             "draws": 0,
             "win_rate": 0.0,
-            "average_runtime": 0.2747770065131287,
+            "average_runtime": 0.30555017998752493,
             "average_plies": 6.0,
-            "total_runtime": 1.648662039078772,
+            "total_runtime": 1.8333010799251497,
             "total_plies": 36
         },
         "starting_position": {
@@ -144,9 +144,9 @@
             "losses": 0,
             "draws": 0,
             "win_rate": 100.0,
-            "average_runtime": 0.48498616728466004,
+            "average_runtime": 0.4920521319145337,
             "average_plies": 6.5,
-            "total_runtime": 2.9099170037079602,
+            "total_runtime": 2.952312791487202,
             "total_plies": 39
         },
         "agent_2": {
@@ -154,9 +154,9 @@
             "losses": 6,
             "draws": 0,
             "win_rate": 0.0,
-            "average_runtime": 0.2428666459939753,
+            "average_runtime": 0.28779834089800715,
             "average_plies": 6.0,
-            "total_runtime": 1.4571998759638518,
+            "total_runtime": 1.726790045388043,
             "total_plies": 36
         },
         "starting_position": {
@@ -177,9 +177,9 @@
             "losses": 0,
             "draws": 0,
             "win_rate": 100.0,
-            "average_runtime": 0.4550230832149585,
+            "average_runtime": 0.45102637462938827,
             "average_plies": 6.5,
-            "total_runtime": 2.730138499289751,
+            "total_runtime": 2.7061582477763295,
             "total_plies": 39
         },
         "agent_2": {
@@ -187,9 +187,9 @@
             "losses": 6,
             "draws": 0,
             "win_rate": 0.0,
-            "average_runtime": 0.27774838839347166,
+            "average_runtime": 0.26025759040688473,
             "average_plies": 6.0,
-            "total_runtime": 1.6664903303608298,
+            "total_runtime": 1.5615455424413085,
             "total_plies": 36
         },
         "starting_position": {
@@ -200,7 +200,7 @@
     {
         "configuration": {
             "agent_1": "Alpha-Beta",
-            "agent_metric_1": 6,
+            "agent_metric_1": 5,
             "agent_2": "Q-Learning",
             "agent_metric_2": 500,
             "games_played": 6
@@ -210,20 +210,20 @@
             "losses": 0,
             "draws": 0,
             "win_rate": 100.0,
-            "average_runtime": 8.626875554715904,
-            "average_plies": 7.0,
-            "total_runtime": 51.761253328295425,
-            "total_plies": 42
+            "average_runtime": 1.9603981255010392,
+            "average_plies": 6.5,
+            "total_runtime": 11.762388753006235,
+            "total_plies": 39
         },
         "agent_2": {
             "wins": 0,
             "losses": 6,
             "draws": 0,
             "win_rate": 0.0,
-            "average_runtime": 0.2818619648460299,
-            "average_plies": 6.5,
-            "total_runtime": 1.6911717890761793,
-            "total_plies": 39
+            "average_runtime": 0.2696224303605656,
+            "average_plies": 6.0,
+            "total_runtime": 1.6177345821633935,
+            "total_plies": 36
         },
         "starting_position": {
             "first_player_wins": 3,
@@ -233,7 +233,7 @@
     {
         "configuration": {
             "agent_1": "Alpha-Beta",
-            "agent_metric_1": 6,
+            "agent_metric_1": 5,
             "agent_2": "Q-Learning",
             "agent_metric_2": 1000,
             "games_played": 6
@@ -243,20 +243,20 @@
             "losses": 0,
             "draws": 0,
             "win_rate": 100.0,
-            "average_runtime": 7.856102507212199,
-            "average_plies": 7.0,
-            "total_runtime": 47.136615043273196,
-            "total_plies": 42
+            "average_runtime": 2.0813915214966983,
+            "average_plies": 6.5,
+            "total_runtime": 12.48834912898019,
+            "total_plies": 39
         },
         "agent_2": {
             "wins": 0,
             "losses": 6,
             "draws": 0,
             "win_rate": 0.0,
-            "average_runtime": 0.30120954150334,
-            "average_plies": 6.5,
-            "total_runtime": 1.80725724902004,
-            "total_plies": 39
+            "average_runtime": 0.245983257307671,
+            "average_plies": 6.0,
+            "total_runtime": 1.475899543846026,
+            "total_plies": 36
         },
         "starting_position": {
             "first_player_wins": 3,
@@ -266,7 +266,7 @@
     {
         "configuration": {
             "agent_1": "Alpha-Beta",
-            "agent_metric_1": 6,
+            "agent_metric_1": 5,
             "agent_2": "Q-Learning",
             "agent_metric_2": 2000,
             "games_played": 6
@@ -276,20 +276,20 @@
             "losses": 0,
             "draws": 0,
             "win_rate": 100.0,
-            "average_runtime": 7.26949147193227,
-            "average_plies": 7.0,
-            "total_runtime": 43.61694883159362,
-            "total_plies": 42
+            "average_runtime": 2.566368375051146,
+            "average_plies": 8.0,
+            "total_runtime": 15.398210250306875,
+            "total_plies": 48
         },
         "agent_2": {
             "wins": 0,
             "losses": 6,
             "draws": 0,
             "win_rate": 0.0,
-            "average_runtime": 0.25177069396401447,
-            "average_plies": 6.5,
-            "total_runtime": 1.5106241637840867,
-            "total_plies": 39
+            "average_runtime": 0.3435938814266895,
+            "average_plies": 7.5,
+            "total_runtime": 2.061563288560137,
+            "total_plies": 45
         },
         "starting_position": {
             "first_player_wins": 3,

@@ -338,9 +338,9 @@ def main_ab_vs_ql():
     AGENT_vs_AGENT("Alpha-Beta",4,"Q-Learning",1000)
     AGENT_vs_AGENT("Alpha-Beta",4,"Q-Learning",2000)
 
-    AGENT_vs_AGENT("Alpha-Beta",6,"Q-Learning",500)
-    AGENT_vs_AGENT("Alpha-Beta",6,"Q-Learning",1000)
-    AGENT_vs_AGENT("Alpha-Beta",6,"Q-Learning",2000)
+    AGENT_vs_AGENT("Alpha-Beta",5,"Q-Learning",500)
+    AGENT_vs_AGENT("Alpha-Beta",5,"Q-Learning",1000)
+    AGENT_vs_AGENT("Alpha-Beta",5,"Q-Learning",2000)
 
     save_statistics("AB_vs_QL_results.json")
 
