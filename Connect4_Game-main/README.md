@@ -18,5 +18,11 @@ The **Q learning agent** approximate the Q function and learn from experience. <
 To train the ***Q learning agent***, you can play it against the MCTS agent, and the values are stored in QTable. The agent will use this data to learn the optimal policy for playing Connect4. <br /> <br />
 Overall, these agents provide a fun and exciting way to explore the capabilities of reinforcement learning algorithms in the context of a popular game.
 
+To view the results, ensure you are in Connect4-Group8 and run:
+```
+python -m http.server 8000
+```
+Then, open the results locally at http://localhost:8000/ 
+
 ## Links
 This repository is built on the Github repository created by captnofdead: https://github.com/captnofdead/Connect4_Game

@@ -1,0 +1,17 @@
+[
+  "AB_vs_AB_results.json",
+  "AB_vs_EXP_results.json",
+  "AB_vs_MCTS_results.json",
+  "AB_vs_MINMAX_results.json",
+  "AB_vs_QL_results.json",
+  "EXP_vs_EXP_results.json",
+  "EXP_vs_MCTS_results.json",
+  "EXP_vs_QL_results.json",
+  "MCTS_vs_MCTS_results.json",
+  "MCTS_vs_QL_results.json",
+  "MINMAX_vs_EXP_results.json",
+  "MINMAX_vs_MCTS_results.json",
+  "MINMAX_vs_MINMAX_results.json",
+  "MINMAX_vs_QL_results.json",
+  "QL_vs_QL_results.json"
+]
