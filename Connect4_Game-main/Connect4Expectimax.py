@@ -32,14 +32,22 @@ import math
 import TreeNode
 from Connect4Eval import evaluate
 
-from ucimlrepo import fetch_ucirepo 
-  
-# fetch dataset from https://archive.ics.uci.edu/dataset/26/connect+4
-connect_4 = fetch_ucirepo(id=26) 
-  
-# data (as pandas dataframes) 
-X = connect_4.data.features 
-y = connect_4.data.targets 
+# Optional dataset lookup (gracefully skipped if the package/internet is unavailable)
+try:
+    from ucimlrepo import fetch_ucirepo
+
+    # fetch dataset from https://archive.ics.uci.edu/dataset/26/connect+4
+    connect_4 = fetch_ucirepo(id=26)
+
+    # data (as pandas dataframes)
+    X = connect_4.data.features
+    y = connect_4.data.targets
+
+    DATASET_AVAILABLE = True
+except Exception:
+    X = None
+    y = None
+    DATASET_AVAILABLE = False
 
 DATASET_LOOKUP = None
 
@@ -153,7 +161,7 @@ def expectimax(node, board, depth = SEARCH_DEPTH):
     if winner == 3:
         return 0
     if (depth == 0):
-        return evaluation_function(board, node.turn)
+        return evaluation_function(board, MAX_PLAYER)
 
     if node.turn == MAX_PLAYER:
         best_value = -math.inf
@@ -211,7 +219,7 @@ def evaluation_function(board, turn=MAX_PLAYER):
     if winner == MIN_PLAYER:
         return -100000
 
-    if plys(board) == 8:
+    if plys(board) == 8 and DATASET_AVAILABLE:
         # print("Checking dataset for board state...")
         key = board_to_dataset_key(board, FIRST_PLAYER)
         outcome = get_dataset_lookup().get(key)
@@ -226,183 +234,8 @@ def evaluation_function(board, turn=MAX_PLAYER):
             if outcome == "draw":
                 return 0
 
-    return evaluation_board(board, turn)
+    return evaluate(board, turn)
 
-def evaluation_board(board, turn):
-    return (
-        evaluate_horizontal(board, turn)
-        + evaluate_vertical(board, turn)
-        + evaluate_diagonal(board, turn)
-        + evaluate_reverse_diagonal(board, turn)
-    )
-
-def evaluate_horizontal(board, turn):
-    curr_score = 0
-    for r in range(Rows):
-        for c in range(Cols - 3):
-            player_count = 0
-            opponent_count = 0
-            empty_positions = []
-
-            for i in range(4):
-                if board[r][c + i] == MAX_PLAYER:
-                    player_count += 1
-                elif board[r][c + i] == MIN_PLAYER:
-                    opponent_count += 1
-                else:
-                    empty_positions.append((r, c + i))
-
-            curr_score += get_utility_piece(player_count, opponent_count)
-            curr_score += get_utility_availability(
-                board, turn, empty_positions, player_count, opponent_count
-            )
-            curr_score += get_utility_blocking(
-                board, turn, empty_positions, player_count, opponent_count
-            )
-    return curr_score
-
-def evaluate_vertical(board, turn):
-    curr_score = 0
-    for r in range(Rows - 3):
-        for c in range(Cols):
-            player_count = 0
-            opponent_count = 0
-            empty_positions = []
-
-            for i in range(4):
-                if board[r + i][c] == MAX_PLAYER:
-                    player_count += 1
-                elif board[r + i][c] == MIN_PLAYER:
-                    opponent_count += 1
-                else:
-                    empty_positions.append((r + i, c))
-
-            curr_score += get_utility_piece(player_count, opponent_count)
-            curr_score += get_utility_availability(
-                board, turn, empty_positions, player_count, opponent_count
-            )
-            curr_score += get_utility_blocking(
-                board, turn, empty_positions, player_count, opponent_count
-            )
-    return curr_score
-
-def evaluate_diagonal(board, turn):
-    curr_score = 0
-    for r in range(Rows - 3):
-        for c in range(Cols - 3):
-            player_count = 0
-            opponent_count = 0
-            empty_positions = []
-
-            for i in range(4):
-                if board[r + i][c + i] == MAX_PLAYER:
-                    player_count += 1
-                elif board[r + i][c + i] == MIN_PLAYER:
-                    opponent_count += 1
-                else:
-                    empty_positions.append((r + i, c + i))
-
-            curr_score += get_utility_piece(player_count, opponent_count)
-            curr_score += get_utility_availability(
-                board, turn, empty_positions, player_count, opponent_count
-            )
-            curr_score += get_utility_blocking(
-                board, turn, empty_positions, player_count, opponent_count
-            )
-    return curr_score
-
-def evaluate_reverse_diagonal(board, turn):
-    curr_score = 0
-    for r in range(3, Rows):
-        for c in range(Cols - 3):
-            player_count = 0
-            opponent_count = 0
-            empty_positions = []
-
-            for i in range(4):
-                if board[r - i][c + i] == MAX_PLAYER:
-                    player_count += 1
-                elif board[r - i][c + i] == MIN_PLAYER:
-                    opponent_count += 1
-                else:
-                    empty_positions.append((r - i, c + i))
-
-            curr_score += get_utility_piece(player_count, opponent_count)
-            curr_score += get_utility_availability(
-                board, turn, empty_positions, player_count, opponent_count
-            )
-            curr_score += get_utility_blocking(
-                board, turn, empty_positions, player_count, opponent_count
-            )
-    return curr_score
-
-def get_utility_piece(player_count, opponent_count):
-    if player_count == 4 and opponent_count == 0:
-        return 100000
-    if player_count == 3 and opponent_count == 0:
-        return 50
-    if player_count == 2 and opponent_count == 0:
-        return 10
-    if player_count == 1 and opponent_count == 0:
-        return 2
-    if player_count == 0 and opponent_count == 1:
-        return -2
-    if player_count == 0 and opponent_count == 2:
-        return -10
-    if player_count == 0 and opponent_count == 3:
-        return -50
-    if player_count == 0 and opponent_count == 4:
-        return -100000
-    return 0
-
-def get_next_open_row(board, col):
-    for row in range(Rows - 1, -1, -1):
-        if board[row][col] == 2:
-            return row
-    return None
-
-def get_utility_availability(board, turn, empty_positions, player_count, opponent_count):
-    curr_score = 0
-    availability_bonus = 0
-    bonus_added = False
-
-    if player_count > 0 and opponent_count == 0:
-        availability_bonus = 30
-    elif opponent_count > 0 and player_count == 0:
-        #encourage blocking
-        availability_bonus = 30
-
-    for row, col in empty_positions:
-        next_available_row = get_next_open_row(board, col)
-        if next_available_row is None:
-            continue
-
-        moves_until_open = max(0, next_available_row - row)
-        curr_turn = turn if moves_until_open % 2 == 0 else turn ^ 1
-        if curr_turn == MAX_PLAYER and not bonus_added:
-            bonus_added = True
-            curr_score += availability_bonus / (moves_until_open + 1)
-    return curr_score
-
-def get_utility_blocking(board, turn, empty_positions, player_count, opponent_count):
-    if opponent_count != 3 or player_count != 0:
-        return 0
-
-    curr_score = 0
-    for row, col in empty_positions:
-        next_available_row = get_next_open_row(board, col)
-        if next_available_row is None:
-            continue
-
-        moves_until_open = max(0, next_available_row - row)
-        curr_turn = turn if moves_until_open % 2 == 0 else (turn ^ 1)
-        if curr_turn == MAX_PLAYER:
-            curr_score += 100
-        else:
-            curr_score -= 100
-    return curr_score
-
-# End of evaluation function components
 
 # This is a function to simulate the game for human player
 #     here we take the input from the user and play it on the board
