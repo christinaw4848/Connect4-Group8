@@ -14,9 +14,6 @@ import multiprocessing
 #import the board
 import Board
 
-#import time for timer
-import time
-
 #import json cause we gonna be writing stuff to files
 import json
 
@@ -243,13 +240,11 @@ def calculate_config_averages(curr_stats,games_played):
 
 # ******** MAIN **********
 
-#4 minutes to run (can split to more mains or transfer to more mains grrr)
 #Alpha-beta metric: 2,4,5
 #Minimax metric: 2,4,5
 #Expectimax metric: 2,3,4
 #MCTS: 100,200,500
-#QL: 50,100,200
-
+#QL: 500,1000,2000
 
 #Alba-beta vs ALL mains 
 
@@ -488,7 +483,6 @@ def main_exp_vs_ql():
     
     print("\nEXP VS QL SAVED")
 
-
 #MCTS + QL vs ALL mains 
 
 def main_mcts_vs_mcts():
@@ -544,7 +538,6 @@ def main_ql_vs_ql():
     save_statistics("QL_vs_QL_results.json")
     
     print("\nQL VS QL SAVED")
-
 
 if __name__ == '__main__': 
     #AB

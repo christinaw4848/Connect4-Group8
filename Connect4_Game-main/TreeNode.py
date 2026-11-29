@@ -12,7 +12,7 @@ class TreeNode:
         self.children = []
         self.turn = turn
         self.Poss_Child = GetNeighbourMoves(state, turn)
-
+        
 # This is a very important function and it returns the
 # possible children possible for a parent node i.e. if a board has state A
 # what are the next state possible

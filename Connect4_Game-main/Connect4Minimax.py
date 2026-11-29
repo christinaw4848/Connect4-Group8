@@ -34,6 +34,8 @@ import time      # time.perf_counter() to measure how long a search takes
 import pygame    # draws the game window for human vs minimax
 
 import Board     # only used for Board.create_board() (makes an empty board)
+from Connect4Eval import evaluate
+
 
 # Colours as (Red, Green, Blue) values, used by pygame
 BLUE = (0, 0, 255)
@@ -66,7 +68,6 @@ COLUMN_ORDER = [3, 2, 4, 1, 5, 0, 6]
 # Reset at the start of every choose_move_minimax() call.
 Statistics_Minimax = {}
 
-
 def new_minimax_stats():
     # Fresh, zeroed stats for a new search
     return {
@@ -81,63 +82,20 @@ def get_minimax_stats():
 
 # BOARD HELPERS
 
-def valid_moves(board):
-    # A column is playable if its top cell is empty.
-    # Columns come back in COLUMN_ORDER (centre first), not left to right.
-    return [c for c in COLUMN_ORDER if board[0][c] == EMPTY]
-
-
-def next_open_row(board, col):
-    # Lowest empty row in the column (pieces fall to the bottom).
-    # Row 0 is the top, so we scan from the bottom row (Rows - 1) upward.
-    for r in range(Rows - 1, -1, -1):
-        if board[r][col] == EMPTY:
-            return r
-    return None  # column is full
-
-
 def drop_piece(board, col, player):
     # Return a NEW board with the player's piece dropped into col.
     # We copy instead of editing `board` because the search tries thousands of
     # imaginary moves; changing the original would corrupt the real game.
     child = copy.deepcopy(board)
-    child[next_open_row(board, col)][col] = player
+    child[Board.get_next_open_row(board, col)][col] = player
     return child
-
-
-def winner(board):
-    # Return 0 or 1 if that player has four in a row, otherwise None.
-    # For every non-empty cell, look for 4 in a row STARTING at that cell in
-    # 4 directions. (Checking only right/down/diagonals is enough: a line going
-    # left is found when we start from its leftmost cell instead.)
-    for r in range(Rows):
-        for c in range(Cols):
-            p = board[r][c]
-            if p == EMPTY:
-                continue
-            # horizontal: this cell and the 3 to its right
-            if c + 3 < Cols and board[r][c+1] == p and board[r][c+2] == p and board[r][c+3] == p:
-                return p
-            # vertical: this cell and the 3 below it
-            if r + 3 < Rows and board[r+1][c] == p and board[r+2][c] == p and board[r+3][c] == p:
-                return p
-            # diagonal (down-right): \ shape
-            if r + 3 < Rows and c + 3 < Cols and board[r+1][c+1] == p and board[r+2][c+2] == p and board[r+3][c+3] == p:
-                return p
-            # diagonal (up-right): / shape
-            if r - 3 >= 0 and c + 3 < Cols and board[r-1][c+1] == p and board[r-2][c+2] == p and board[r-3][c+3] == p:
-                return p
-    return None
-
 
 def is_full(board):
     # The board is full (a draw, if nobody won) when every top cell is taken
     return all(board[0][c] != EMPTY for c in range(Cols))
 
-
 # EVALUATION FUNCTION
 # Placeholder created.
-
 
 def score_window(window, player):
     # Score one group of 4 cells from `player`'s point of view.
@@ -168,7 +126,6 @@ def score_window(window, player):
     if theirs == 1:
         return -2
     return 0  # all 4 cells empty
-
 
 def evaluate(board, player):
     # Heuristic value of a non-terminal board for `player`:
@@ -201,7 +158,6 @@ def evaluate(board, player):
 
     return score
 
-
 #MINIMAX ALGORITHM
 
 def minimax(board, depth, max_depth, to_move, player):
@@ -220,11 +176,11 @@ def minimax(board, depth, max_depth, to_move, player):
         Statistics_Minimax["max_depth_reached"] = depth
 
     # STOPPING CASE 1 - Terminal states: someone won, or the board is full (draw)
-    won = winner(board)
+    won = Board.check_win_draw(board)
     if won == player:
         # Win: a win sooner (smaller depth) scores higher
         return WIN_SCORE - depth
-    if won is not None:
+    if won == Board.get_turn(player):
         # Loss: a loss later (bigger depth) scores higher (less bad)
         return -WIN_SCORE + depth
     if is_full(board):
@@ -238,7 +194,7 @@ def minimax(board, depth, max_depth, to_move, player):
     if to_move == player:
         # MAX node: the agent picks the best child
         best = -math.inf  # start lower than any real score
-        for col in valid_moves(board):
+        for col in Board.valid_moves(board):
             # Play the move, then let the OTHER player (to_move ^ 1) respond
             value = minimax(drop_piece(board, col, to_move), depth + 1, max_depth, to_move ^ 1, player)
             best = max(best, value)
@@ -246,11 +202,10 @@ def minimax(board, depth, max_depth, to_move, player):
     else:
         # MIN node: the opponent picks the worst child for the agent
         best = math.inf  # start higher than any real score
-        for col in valid_moves(board):
+        for col in Board.valid_moves(board):
             value = minimax(drop_piece(board, col, to_move), depth + 1, max_depth, to_move ^ 1, player)
             best = min(best, value)
         return best
-
 
 def choose_move_minimax(board, player, depth):
     # Return the best column for `player`, or None if the game is already over.
@@ -261,12 +216,12 @@ def choose_move_minimax(board, player, depth):
     start_time = time.perf_counter()   # start the timer
 
     # No move to make if someone already won or the board is full
-    if winner(board) is not None or is_full(board):
+    if Board.check_win_draw(board) !=2 or is_full(board):
         return None
 
     best_value = -math.inf
     best_col = None
-    for col in valid_moves(board):
+    for col in Board.valid_moves(board):
         # We just played `col`, so this child is 1 level deep and it is
         # the opponent's turn (player ^ 1) next
         value = minimax(drop_piece(board, col, player), 1, depth, player ^ 1, player)
@@ -278,7 +233,6 @@ def choose_move_minimax(board, player, depth):
     Statistics_Minimax["search_runtime"] = time.perf_counter() - start_time
     return best_col
 
-
 def move_board_minimax(board, player, depth):
     # Same shape as Connect4AB.move_board_alpha_beta: return the board
     # after minimax plays its move (or the unchanged board if game over)
@@ -289,12 +243,10 @@ def move_board_minimax(board, player, depth):
         return copy.deepcopy(board)
     return drop_piece(board, col, player)
 
-
 # HUMAN vs MINIMAX (pygame window)
 
 # Which colour each player's pieces are drawn in
 PIECE_COLOURS = {0: YELLOW, 1: RED}
-
 
 def draw_board(board, screen, SQAIZE, RADIUS):
     # Draw the whole board. SQAIZE is the size of one cell in pixels.
@@ -309,7 +261,6 @@ def draw_board(board, screen, SQAIZE, RADIUS):
             pygame.draw.circle(screen, colour, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
     pygame.display.update()  # show what we just drew
 
-
 def game_driver(screen, SQAIZE, width, RADIUS, depth, human=0):
     # Human (player `human`) vs minimax. Player 0 always moves first.
     # human=0 -> you go first (yellow); human=1 -> minimax goes first.
@@ -319,7 +270,7 @@ def game_driver(screen, SQAIZE, width, RADIUS, depth, human=0):
     draw_board(board, screen, SQAIZE, RADIUS)
 
     # Keep playing until someone wins or the board fills up
-    while winner(board) is None and not is_full(board):
+    while Board.check_win_draw(board)!=2 and not is_full(board):
         if turn == ai:
             # AI's turn: run the search and play its move
             board = move_board_minimax(board, ai, depth)
@@ -352,15 +303,14 @@ def game_driver(screen, SQAIZE, width, RADIUS, depth, human=0):
                     break  # stop reading events; it's the AI's turn now
 
     # Game over: report the result
-    result = winner(board)
-    if result is None:
+    result = Board.check_win_draw(board)
+    if result == 3:
         print("DRAW!")
     elif result == human:
         print("You win!")
     else:
         print("Minimax wins!")
     pygame.time.wait(3000)  # leave the final board on screen for 3 seconds
-
 
 def main():
     # Set up the pygame window and start a human vs minimax game

@@ -3,6 +3,7 @@ import copy
 import time
 from math import inf
 import Board
+from Connect4Eval import evaluate
 
 #MAX DEPTH LIMIT
 Depth_Limit = 4
@@ -261,6 +262,8 @@ def move_board_alpha_beta (board,player,depth):
     new_board = copy.deepcopy(board)
 
     # find the next available spot in the column (open row)
+    if best_move_column is None:
+        return new_board
     best_move_row = Board.get_next_open_row(new_board, best_move_column)
 
     # play the best move (i.e. put the piece in the best place in the new board)
