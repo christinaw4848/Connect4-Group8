@@ -20,6 +20,10 @@ import json
 #STATISTICS FOR ALL RUNS
 MASTER_STATS = []
 
+#NUMBER OF GAMES PLAYED PER CONFIG (must be even for equal first-move advantage games)
+GAMES_PLAYED = 30
+
+
 # *** TESTING TIME BABYYYYY ******
 
 #function to save and write configs to json files
@@ -34,7 +38,7 @@ def save_statistics(filename):
     MASTER_STATS.clear()
 
 #setter for statistics
-def set_stats(agent_1,metric_1,agent_2,metric_2,games_played=6):
+def set_stats(agent_1,metric_1,agent_2,metric_2,games_played=GAMES_PLAYED):
 
     #dictionary to keep track of all stats in every config (for Json later)
     stats = {
@@ -116,7 +120,7 @@ def game_over_stats(winner,curr_stats,agent_1_player):
             curr_stats["starting_position"]["first_player_wins"] += 1
 
     #calculate the averges
-    curr_stats = calculate_config_averages(curr_stats,6)
+    curr_stats = calculate_config_averages(curr_stats,GAMES_PLAYED)
 
 #choose which algorithm + make the move
 def algorithm_make_move(algorithm,agent,metric,curr_stats,turn,board):
@@ -173,13 +177,13 @@ def algorithm_make_move(algorithm,agent,metric,curr_stats,turn,board):
 def AGENT_vs_AGENT(algorithm_1,metric_1,algorithm_2,metric_2):
 
     # statistics for the current config  (currently empty, except for config)
-    curr_config_stats = set_stats(algorithm_1,metric_1,algorithm_2,metric_2,)
+    curr_config_stats = set_stats(algorithm_1,metric_1,algorithm_2,metric_2,GAMES_PLAYED)
 
     # print out the config cause this gets confusing fast
     print("\n\n",algorithm_1,": ",metric_1," VS ",algorithm_2,": ",metric_2,)
 
-    # play for six games
-    for game in range(6):
+    # play for # games
+    for game in range(GAMES_PLAYED):
 
         # agent_1 starts (is Player 1 = 0) in games 0, 2, 4
         # agent_2 starts (is Player 1 = 0) in games 1, 3, 5
