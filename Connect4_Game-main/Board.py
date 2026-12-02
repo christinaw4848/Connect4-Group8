@@ -1,7 +1,12 @@
-# For slots in the board, (0) represents player 1, (1) represents player 2, and (2) represents an empty space
-# Row 0 is the top of the board, and row 6 is the bottom of the board
-# For turns, (0) represents player 1 and (1) represents player 2
+"""
+This is the BOARD file modeled from the original baseline code from: https://github.com/captnofdead/Connect4_Game.
+It contains functions to create the board, check for wins or draws, get the next player's turn, validate moves, and print the board.
 
+For slots in the board, (0) represents player 1, (1) represents player 2, and (2) represents an empty space
+Row 0 is the top of the board, and row 6 is the bottom of the board
+For turns, (0) represents player 1 and (1) represents player 2
+
+"""
 
 #Necessary imports
 import copy

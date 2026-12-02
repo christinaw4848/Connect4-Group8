@@ -1,3 +1,12 @@
+"""
+This is the alpha-beta file that contains the implementation of the alpha-beta pruning algorithm for the Connect 4 game. 
+It functions to perform the alpha-beta search, choose the best move, and evaluate the board state.
+
+It includes a personalized version of the TreeNode class, which represents each node in the game tree.
+Uses the standard evaluation function from Connect4Eval.py to evaluate the board state.
+
+"""
+
 #Necessary imports
 import copy
 import time
@@ -15,7 +24,6 @@ Opponent = -1
 #STATISTICS PER AGENT
 Statistics_Alpha_Beta ={}
 
-# ******** ALPHA BETA ALGORITHM **********
 
 # TreeNode class to represent each node in the game tree (node = board state)
 class TreeNode:
@@ -53,15 +61,20 @@ def set_alpha_beta_stats():
 def get_alpha_beta_stats():
     return Statistics_Alpha_Beta
 
+#setters for player and opponent
 def set_player_opponent(player):
      global Alpha_Beta_Player, Opponent
      Alpha_Beta_Player = player
      Opponent = (Alpha_Beta_Player+1)%2
 
+#setter for max depth
 def set_max_depth(depth):
      global Depth_Limit
      Depth_Limit = depth
 
+# ******** ALPHA BETA ALGORITHM **********
+
+#the alpha-beta pruning algorithm implementation
 def alpha_beta(node, depth, alpha, beta):
 
     # There is no leaf node! Only min and max. A "leaf" is when a win or a loss happens or tie or when max depth is reached
@@ -72,7 +85,6 @@ def alpha_beta(node, depth, alpha, beta):
     if Statistics_Alpha_Beta["max_depth_reached"] < depth:
         Statistics_Alpha_Beta["max_depth_reached"] = depth
     
-
     #Check if anyone has one, if tie, or if keep going
     check_terminal = Board.check_win_draw(node.board)
 
@@ -212,11 +224,11 @@ def choose_move_alpha_beta(board,player):
         #before returning move, keep track of searching runtime (how long it took to make the move)
         Statistics_Alpha_Beta["search_runtime"] = (time.perf_counter() - start_time)
 
-        #return the best move for Alpha-Beta is make!     
+        #return the best move for Alpha-Beta to make!     
         return col_best_move
     return None
      
-# Need to get the children (build the tree before exploring)
+# function to get the children (build the tree before exploring)
 def get_children(parent_node):
 
     #Get all valid moves
