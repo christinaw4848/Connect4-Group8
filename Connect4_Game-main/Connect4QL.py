@@ -1,5 +1,12 @@
-#!/usr/bin/env python
-# coding: utf-8
+"""
+This is the Q-Learning file that contains the implementation of the Q-Learning algorithm for the Connect 4 game. 
+It functions to perform the Q-Learning search, choose the best move, and evaluate the board state.
+
+It includes a training function that trains the Q-Learning agent against an MCTS (100 simulations) agent, and saves the trained Q-table to a file.
+It features shaped rewards and elipson decay for better training performance.
+Uses the standard evaluation function from Connect4Eval.py to evaluate the board state.
+
+"""
 
 # Necessary imports
 import pickle
@@ -8,7 +15,6 @@ import copy
 import time
 import gzip
 import os
-import matplotlib.pyplot as plt
 
 #From other files
 import TreeNode
@@ -19,6 +25,7 @@ from Connect4Eval import evaluate
 
 CC = 2 #Exploring desires
 
+#Represents the cells on the board 
 EMPTY = 2
 AI_PLAYER = 0
 OPPONENT = 1
@@ -26,18 +33,20 @@ OPPONENT = 1
 #STATISTICS PER AGENT
 Statistics_QL ={}
 
+#Setter for the player and opponent turns
 def set_player_opponent(player):
      global AI_PLAYER,OPPONENT
      AI_PLAYER = player
      OPPONENT = (player+1)%2
 
-#Need to load all the tables!
+#function to load all the trained Q-tables from files
 def load_tables():
     global qtable500, qtable1000, qtable2000
     qtable500 = load_existing_table("qtable500.dat.gz")
     qtable1000 = load_existing_table("qtable1000.dat.gz")
     qtable2000 = load_existing_table("qtable2000.dat.gz")
 
+#helperfunction to load an existing Q-table from a file
 def load_existing_table(filename):
     #to hold the loaded table
     table= {}
@@ -66,13 +75,13 @@ def set_stats():
 def get_stats():
     return Statistics_QL
 
-
+#function to check if a move is legal (i.e. if the column is not full)
 def islegal(board, col):
     if col < 0 or col >= len(board[0]):
         return False
     return board[0][col] == EMPTY
 
-#Not used!!
+#function to get the next move from a human player (from baseline)
 def human_player(current_node, board, turn):
     print(f"Please select your next move 1 to {len(board[0])}")
     col = int(input()) - 1
@@ -84,35 +93,41 @@ def human_player(current_node, board, turn):
     board_cpy[i][col] = turn ^ 1
     return TreeNode.TreeNode(board_cpy, current_node, turn ^ 1)
 
+
+# ******** Q-LEARNING ALGORITHM **********
+
 #Q-Learning
 gamma = 0.7     # discount factor
+
 epsilon = 1.0   # exploration rate (starts high, decays over training)
 epsilon_start = 1.0
 epsilon_end = 0.05
 epsilon_decay = 0.998
+
 alpha = 0.8     # learning rate
 qtable500 = {}     # global Q table
 qtable1000 = {}     # global Q table
 qtable2000 = {}     # global Q table
 
-# Shaped reward scaling — keep intermediate rewards smaller than terminal rewards
+# Shaped reward scaling (intermediate rewards smaller than terminal rewards)
 SHAPE_SCALE = 0.1
-
-def get_shaped_reward(board, player):
-    """Use the shared evaluation function as intermediate shaped reward."""
-    return evaluate(board, player) * SHAPE_SCALE
 
 #amount of training
 TRAINING = 0
 
-# train the tables and add to a file
+#Use the shared evaluation function as intermediate shaped reward
+def get_shaped_reward(board, player):
+    #scale the shaped reward to be smaller than terminal rewards
+    return evaluate(board, player) * SHAPE_SCALE
+
+# train all the tables and add to a file
 def train():
     global qtable500,qtable1000,qtable2000
     qtable500 = trainer(500,"qtable500.dat.gz")
     qtable1000 = trainer(1000,"qtable1000.dat.gz")
     qtable2000 = trainer(2000,"qtable2000.dat.gz")
 
-#function
+#function to get the appropriate Q-table based on the amount of training
 def get_table(training):
     match training:
         case 500:
@@ -122,9 +137,9 @@ def get_table(training):
         case 2000:
             return qtable2000
         case _:
-            raise ValueError(f"Dunno training: {training}")
+            raise ValueError(f"Unknown training: {training}")
 
-#function for reults
+#function to get the next move from the Q-learning agent based on the current board state and turn
 def move_board_ql(board, turn, training):
 
     #get global variables
@@ -173,6 +188,7 @@ def q_play(parent_node,qtable,explore):
     else:
         exploit = True
 
+    #If we are exploring, choose a random move, else choose the best move based on the Q-table
     if not exploit:
         state = random.choice(next_child)
         key = str(parent_node.turn) + str(parent_node.state) + str(state)
@@ -227,8 +243,11 @@ def q_update(parent_node, last_state_action, qtable):
 
     #if game is ongoing...
     else:
+        #get the shaped reward for the current state
         reward = get_shaped_reward(parent_node.state, AI_PLAYER)
         next_child = TreeNode.GetNeighbourMoves(parent_node.state, parent_node.turn)
+
+        #if there are no next children, set max_next to 0.0, else get the max q-value of the next children
         if not next_child:
             max_next = 0.0
         else:
@@ -243,6 +262,7 @@ def q_update(parent_node, last_state_action, qtable):
                     score_max = qtable[key]
             max_next = score_max
 
+    #Update the Q-table for the last state-action pair
     if last_state_action is not None:
         if last_state_action not in qtable:
             qtable[last_state_action] = 0.0
@@ -250,7 +270,7 @@ def q_update(parent_node, last_state_action, qtable):
         qtable[last_state_action] += alpha * (reward + gamma * max_next - qtable[last_state_action])
     return reward
 
-#Train the q table, then save to the file
+#Train the q-table against MCTS 100, then save to the file
 def trainer(training,filename):
 
     #start with a fresh table
@@ -266,7 +286,7 @@ def trainer(training,filename):
 
         print(i)
 
-        # Decay exploration rate over training
+        # decay exploration rate over training
         global epsilon
         epsilon = max(epsilon_end, epsilon * epsilon_decay)
 
@@ -296,14 +316,16 @@ def trainer(training,filename):
                     draw += 1
                     break
 
-                # Check whether Q-learning won immediately
+                 #check current state of the board after QL has played
                 win_draw = Board.check_win_draw(curr_node.state)
 
+                # If the game has ended, update the Q-table and break the loop
                 if win_draw != 2:
                     reward_episode[i] += q_update(
                         curr_node, last_action, qtable
                     )
 
+                    # Update the win/draw/loss counters based on the result
                     if win_draw == AI_PLAYER:
                         qlearn += 1
                     elif win_draw == OPPONENT:
@@ -320,14 +342,15 @@ def trainer(training,filename):
                     curr_node.state, turn, 100
                 )
 
-                # IMPORTANT:
-                # Update AFTER MCTS has responded!
+                # Update AFTER MCTS has responded
                 reward_episode[i] += q_update(
                     curr_node, last_action, qtable
                 )
 
+                #check current state of the board after MCTS has played
                 win_draw = Board.check_win_draw(curr_node.state)
 
+                # Update the win/draw/loss counters based on the result
                 if win_draw != 2:
 
                     if win_draw == AI_PLAYER:
@@ -349,10 +372,13 @@ def trainer(training,filename):
     return qtable
 
 
+# ******** MAIN **********
 
+#train the q-learning agent against MCTS and save the trained Q-table to a file
 def main():
     train()
 
+#main to execute training
 if __name__ == '__main__':
     main()
 

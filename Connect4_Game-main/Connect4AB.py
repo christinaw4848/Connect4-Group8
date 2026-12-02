@@ -47,6 +47,7 @@ class TreeNode:
 #setter for statistics
 def set_alpha_beta_stats():
     #dictionary to keep track of stats in every run (for Json later)
+    #only runtime was used in the final report, but other stats were kept for analysis
     stats = {
         "nodes_visited": 0,
         "pruned_nodes": 0,
@@ -283,8 +284,6 @@ def move_board_alpha_beta (board,player,depth):
 
     # return board for MCTS
     return new_board
-
-# ******** EVALUATION FUNCTION **********
 
 # Function to return the utility of the given board
 def evaluation_board(board,turn):
