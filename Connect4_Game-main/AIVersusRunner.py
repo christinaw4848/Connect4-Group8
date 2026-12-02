@@ -129,7 +129,7 @@ def game_over_stats(winner,curr_stats,agent_1_player):
     curr_stats = calculate_config_averages(curr_stats,GAMES_PLAYED)
 
 #choose which algorithm is playing + make the move
-def algorithm_make_move(algorithm,agent,metric,curr_stats,turn,board):
+def algorithm_make_move(algorithm,agent,metric,curr_stats,turn,board,STAT):
     
     #determine which algorithm to use for the current move
     match algorithm:
@@ -172,9 +172,11 @@ def algorithm_make_move(algorithm,agent,metric,curr_stats,turn,board):
         #algorithm not recognized
         case _:
             raise ValueError(f"Unknown algorithm: {algorithm}")
-
-    # update the current agent's statistics
-    update_runtime_ply(curr_stats,move_stats,agent)
+        
+    #if statistics are needed...
+    if STAT:
+        # update the current agent's statistics
+        update_runtime_ply(curr_stats,move_stats,agent)
 
     #return the updated board after the move
     return board;
@@ -209,9 +211,9 @@ def AGENT_vs_AGENT(algorithm_1,metric_1,algorithm_2,metric_2):
 
             #determine which agent's turn it is and make the move accordingly
             if turn == agent_1_player:
-                board = algorithm_make_move(algorithm_1,"agent_1",metric_1,curr_config_stats,turn,board)
+                board = algorithm_make_move(algorithm_1,"agent_1",metric_1,curr_config_stats,turn,board,True)
             else:
-                board = algorithm_make_move(algorithm_2,"agent_2",metric_2,curr_config_stats,turn,board)
+                board = algorithm_make_move(algorithm_2,"agent_2",metric_2,curr_config_stats,turn,board,True)
             
             # Switch turns
             turn = Board.get_turn(turn)

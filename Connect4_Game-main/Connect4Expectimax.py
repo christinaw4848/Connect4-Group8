@@ -1,38 +1,24 @@
-# def expectimax(node, visited=None):
-#     """Return exact expected utility in a finite MAX/CHANCE/LEAF tree.
+"""
+This is the Expectimax file that contains the implementation of the Expectimax algorithm for the Connect 4 game. 
+It functions to perform the Expectimax search, choose the best move, and evaluate the board state.
 
-#     Probabilities are valid, supplied in child order, and sum to one.
-#     Every child must be evaluated, including a zero-probability child;
-#     this convention fixes the trace expected by the marking tests.
-#     """
-#     if node.kind == 'LEAF':
-#         return record_leaf(node, visited)
-#     if node.kind not in ('MAX', 'CHANCE'):
-#         raise ValueError('expectimax accepts only MAX/CHANCE/LEAF trees')
-#     # Preserve supplied order and record leaves through recursive calls.
-#     if node.kind == 'MAX':
-#         v = -inf
-#         for child in node.children:
-#             v = max(v, expectimax(child, visited))
-#         return v
-#     elif node.kind == 'CHANCE':
-#         v = 0
-#         # This will work because it's given that the probabilities match the number of children.
-#         for child, p in zip(node.children, node.probabilities):
-#             v += p * expectimax(child, visited)
-#         return v
+It uses a dataset from: https://archive.ics.uci.edu/dataset/26/connect+4 , to improve the evaluation of board states at a depth of 8 plies.
+Uses the standard evaluation function from Connect4Eval.py to evaluate the board state.
 
+"""
+#Necessary imports
 import pygame
-
-import Board
 import copy
 import time
 import sys
 import math
+
+#import other files
 import TreeNode
+import Board
 from Connect4Eval import evaluate
 
-# Optional dataset lookup (gracefully skipped if the package/internet is unavailable)
+# dataset lookup (skipped if the package/internet is unavailable)
 try:
     from ucimlrepo import fetch_ucirepo
 
@@ -67,13 +53,13 @@ def set_exp_stats():
 def get_exp_stats():
     return Statistics_EXP
 
-
+#Constants for colors and board dimensions
 BLUE = (0, 0, 255)
 BLACK = (0, 0, 0)
 RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
 
-
+# Constants for board dimensions
 Rows = 6
 Cols = 7
 
@@ -81,6 +67,7 @@ Cols = 7
 AI_PLAYER = 0
 OPPONENT = 1 # human, other AI
 
+# Determine which player is maximizing and which is minimizing
 MAX_PLAYER = AI_PLAYER
 MIN_PLAYER = OPPONENT
 
@@ -89,7 +76,11 @@ AI_PLAYER_DEPTH = 6 # only used for ai vs ai
 OPPONENT_DEPTH = 6 # only used for ai vs ai
 FIRST_PLAYER = OPPONENT
 
+# ******** EXPECTIMAX ALGORITHM **********
+
+#function --
 def expectimax_player(board, max_player=AI_PLAYER, depth=SEARCH_DEPTH):
+
     global MAX_PLAYER, MIN_PLAYER
     MAX_PLAYER = max_player
     MIN_PLAYER = max_player ^ 1
@@ -108,9 +99,10 @@ def expectimax_player(board, max_player=AI_PLAYER, depth=SEARCH_DEPTH):
             best_child = child_board
     return TreeNode.TreeNode(best_child, root, max_player)
 
-# a fine addition to my collection
+# function to return the board with the best move for the AI player using expectimax
 def move_board_expectimax (board,max_player,depth):
 
+    #set all the global variables for the expectimax search
     set_player_opponent(max_player)
     set_max_depth(depth)
 
@@ -140,6 +132,7 @@ def move_board_expectimax (board,max_player,depth):
     
     return TreeNode.TreeNode(best_child, root, max_player).state
 
+#setter for the player and opponent (minimizing and maximizing player)
 def set_player_opponent(player):
      global AI_PLAYER,OPPONENT
      AI_PLAYER = player
@@ -148,10 +141,12 @@ def set_player_opponent(player):
      MAX_PLAYER = AI_PLAYER
      MIN_PLAYER = OPPONENT
 
+#setter for the search depth
 def set_max_depth(depth):
      global SEARCH_DEPTH
      SEARCH_DEPTH = depth
 
+#function ---
 def expectimax(node, board, depth = SEARCH_DEPTH):
     winner = Board.check_win_draw(board)
     if winner == MAX_PLAYER:
@@ -428,7 +423,6 @@ def main():
         MIN_PLAYER = OPPONENT
         first_player = choose_first_player(screen, width, height)
         game_driver(screen, SQAIZE, width, RADIUS, first_player)
-
 
 if __name__ == '__main__':
     main()
