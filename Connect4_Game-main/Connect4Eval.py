@@ -1,62 +1,79 @@
-# Shared evaluation function for Alpha-Beta, Minimax, and Expectimax.
-# Scores a board from `player`'s perspective using window-based heuristics.
-# All three agents now import from here so they use identical heuristics.
+"""
+This is the shared evaluation function for Alpha-Beta, Minimax, Expectimax, and Q-Learning (Shaped rewards) for a Connect 4 game.
+Includes an older evaluation function and a newer evaluation function.
 
+New evaluation function: scores a board from `player`'s perspective using window-based heuristics.
+    - Pros: more efficient, considers center advantage, simpler
+    - Cons: does not have gravity or explicit blocking
+Old evaluation function: scores a board from `player`'s perspective using horizontal, vertical, diagonal, and reverse diagonal heuristics.
+    - Pros: considers gravity and explicit blocking, more intentional
+    - Cons: computationally expensive, more complex, does not consider center advantage
+
+"""
+
+
+#import the board
 import Board
 
+#score for winning (4 in a row)
 WIN_SCORE = 100000
 
-# ******** NEW EVALUATION (MINIMAX) FUNCTION **********
+# ******** NEW EVALUATION FUNCTION **********
 
-
+#score a window of 4 cells from `player`'s perspective
 def score_window(window, player):
-    #Score one group of 4 cells from `player`'s point of view.
+
+    #get the opponent's player number (0 or 1)
     opponent = player ^ 1
+
+    #count the number of pieces for the player and the opponent in the window
     mine = window.count(player)
     theirs = window.count(opponent)
 
+    #return a score based on the number of pieces for the player and the opponent in the window
     if mine > 0 and theirs > 0:
         return 0  # blocked window: nobody can win here
     if mine == 4:
-        return WIN_SCORE
+        return WIN_SCORE # we win!
     if mine == 3:
-        return 50
+        return 50 # three pieces (one away from winning)
     if mine == 2:
-        return 10
+        return 10 # two pieces (two away from winning)
     if mine == 1:
-        return 2
+        return 2 # one piece (three away from winning)
     if theirs == 4:
-        return -WIN_SCORE
+        return -WIN_SCORE # we lose
     if theirs == 3:
-        return -50
+        return -50 # three opponent pieces (one away from losing)
     if theirs == 2:
-        return -10
+        return -10 # two opponent pieces (two away from losing)
     if theirs == 1:
-        return -2
+        return -2 # one opponent piece (three away from losing)
     return 0  # all 4 cells empty
 
+#score a board from `player`'s perspective
 def evaluate(board, player):
-    #Heuristic value of a non-terminal board for `player`.
+    #value of a non-terminal board for `player`.
     score = 0
 
-    # Centre column control: centre pieces belong to the most windows
+    #center column advantage: center pieces belong to the most windows
     centre = [board[r][Board.Cols // 2] for r in range(Board.Rows)]
     score += 3 * centre.count(player)
     score -= 3 * centre.count(player ^ 1)
 
-    # Horizontal windows: 6 rows x 4 starting columns
+    # Check horizontal windows
     for r in range(Board.Rows):
         for c in range(Board.Cols - 3):
             score += score_window([board[r][c+i] for i in range(4)], player)
-    # Vertical windows: 3 starting rows x 7 columns
+    # Check vertical windows
     for r in range(Board.Rows - 3):
         for c in range(Board.Cols):
             score += score_window([board[r+i][c] for i in range(4)], player)
-    # Diagonal (down-right) windows
+    # Check diagonal windows
     for r in range(Board.Rows - 3):
         for c in range(Board.Cols - 3):
             score += score_window([board[r+i][c+i] for i in range(4)], player)
-    # Diagonal (up-right) windows
+    # Check reverse diagonal windows
     for r in range(3, Board.Rows):
         for c in range(Board.Cols - 3):
             score += score_window([board[r-i][c+i] for i in range(4)], player)
@@ -284,7 +301,7 @@ def get_utility_availability(board, turn, empty_positions, player_count, opponen
     if player_count > 0 and opponent_count == 0:
         availability_bonus += 30
     elif opponent_count >0 and player_count == 0:
-        #you should playe there
+        #you should play there
         #availability_bonus += -30
         availability_bonus += 30
 

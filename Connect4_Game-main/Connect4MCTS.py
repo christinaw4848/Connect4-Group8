@@ -1,5 +1,17 @@
-# Necessary imports
+"""
+This is the MCTS file that contains the implementation of the MCTS algorithm for the Connect 4 game. 
+It functions to perform the MCTS search and choose the best move, as well as train Q-Learning.
+This file is modeled from the original baseline code from: https://github.com/captnofdead/Connect4_Game.
 
+
+It includes a training function that trains the MCTS agent against an Q-Learning (100 simulations) agent, and saves the trained Q-table to a file.
+It features shaped rewards and elipson decay for better training performance.
+Uses the standard evaluation function from Connect4Eval.py to evaluate the board state.
+
+"""
+
+
+# Necessary imports
 import pickle
 import os
 import random
@@ -14,17 +26,20 @@ import gzip
 import Board
 import TreeNode
 
-
+# Constants
 BLUE = (0, 0, 255)
 BLACK = (0, 0, 0)
 RED = (255, 0, 0)
 YELLOW = (255, 255, 0)
+
+# Constants for the game
 CC = 2
 
-#Will remove later
+#rows and columns in the board
 Rows = 6
 Cols = 7 
 
+#player and opponent
 AI_PLAYER = 0
 OPPONENT = 1
 
@@ -50,7 +65,7 @@ def set_player_opponent(player):
      AI_PLAYER = player
      OPPONENT = (player+1)%2
 
-#NOT USED
+# NOT USED
 # This is a function to simulate the game for human player
 #     here we take the input from the user and play it on the board
 def human_player(current_node, board, turn, col):
@@ -67,11 +82,12 @@ def human_player(current_node, board, turn, col):
 
     return TreeNode.TreeNode(board, current_node, turn^1)
 
+
+# ******** MCTS ALGORITHM **********
+
 # Function for selection in MCTS
 # it selects the child which has the best uct score and returns it
 # or selects the child which has not been visited even once
-# Takes in a TreeNode
-# Returns a TreeNode
 def selection(parent_node):
     best_score = -10000
     best_child = parent_node
@@ -87,8 +103,6 @@ def selection(parent_node):
     return best_child
 
 # Creates a child TreeNode from Poss_Child and adds it to children
-# Takes in a TreeNode
-# Returns a TreeNode
 def expansion(parent_node):
     next_node = parent_node.Poss_Child.pop(random.randint(0, len(parent_node.Poss_Child)-1))
     child = TreeNode.TreeNode(next_node, parent_node, 1 ^ parent_node.turn)
@@ -97,9 +111,10 @@ def expansion(parent_node):
 
 # Propagate results of simulation to all parent nodes.
 def update(result, parent_node):
+
     while parent_node is not None:
 
-        #3 is a draw
+        #If the result is not a draw, update the score of the parent node based on the perspective of the current player
         if result != 3:
 
             #Check which perspective (who should get the reward)
@@ -124,13 +139,13 @@ def simulation(board, turn):
     new_board = copy.deepcopy(board)
     curr_turn = turn
 
-    #simulate one game!
+    #simulate one game
     for i in range(Cols * Rows):
 
         #get moves
         moves = TreeNode.GetNeighbourMoves(new_board, curr_turn)
 
-        #no more moves? Draw for 3!
+        #no more moves? Draw = 3!
         if not moves:
             return 3
 
@@ -149,10 +164,11 @@ def simulation(board, turn):
     #It's a draw!
     return 3
 
-#MCTS 
+#check if a move is legal (i.e. if the top row of the column is empty) 
 def islegal(board,col):
     return board[0][col] == 2
 
+# MCTS algorithm function that runs MCTS for n iterations 
 def mcts_n(parent_node, n):
 
     #reference to the root node
@@ -205,55 +221,7 @@ def mcts_n(parent_node, n):
        
     return max_child
 
-def old_mcts_n(parent_node, n):
-
-    # Copying is expensive
-    initial_node = parent_node
-
-    # Do n times
-    while n > 0:
-        if parent_node.Poss_Child:
-
-            # If the parent has any possible children, expand into them
-            parent_node = expansion(parent_node)
-
-            # Play out a random game
-            result = simulation(parent_node.state, parent_node.turn)
-            update(result, parent_node)
-            parent_node = initial_node
-            n = n - 1
-
-        else:
-
-            # Pick a new node to expand into
-            parent_node = selection(parent_node)
-
-    lists = []
-    parent_node = initial_node
-    for i in parent_node.children:
-        if Board.check_win_draw(i.state) == parent_node.turn:
-            return i
-        if not lists:
-            lists.append(i)
-        else:
-            if lists[0].visits < i.visits:
-                lists = [i]
-            elif lists[0].visits == i.visits:
-                lists.append(i)
-    #print(lists[0].state)
-    if lists:
-        child = lists[0]
-    else:
-        child = TreeNode.TreeNode(random.choice(TreeNode.GetNeighbourMoves(initial_node.state, initial_node.turn)), initial_node, initial_node.turn ^ 1)
-    
-    maxscore = -10
-    for i in lists:
-        if i.score > maxscore:
-            child = i
-            maxscore = i.score
-    return child
-
-#RUN MCTS (FOR RESULTS)
+# function that returns a new board with the best move found by MCTS.
 def move_board_mcts(board, turn, n):
 
     #set stats
@@ -263,7 +231,7 @@ def move_board_mcts(board, turn, n):
     #Set a counter for move time
     start_time = time.perf_counter()
 
-    #Do the thingy
+    #make a new node for the current board and turn
     node = TreeNode.TreeNode(board, None, turn)
     board = mcts_n(node, n).state
 
@@ -272,19 +240,19 @@ def move_board_mcts(board, turn, n):
 
     return board
 
-#RUN MCTS (FOR Q-LEARNING TRAINING)
+# function for training the Q-learning agent against MCTS. It returns the new board after MCTS has played.
 def ql_training_mcts(board, turn, n):
 
     #set stats
     global Statistics_MCTS
     Statistics_MCTS = set_stats()
 
-    #Do the thingy
+    #make a new node for the current board and turn
     node = TreeNode.TreeNode(board, None, turn)
 
     return mcts_n(node, n)
 
-#Drawing the board and stuff (NOT USED RIGHT NOW)
+#Drawing the board (NOT USED RIGHT NOW)
 def game_driver(screen, SQAIZE, width, RADIUS):
     turn = 0
     count = 0
@@ -337,6 +305,7 @@ def game_driver(screen, SQAIZE, width, RADIUS):
         draw_board(current_state, screen, SQAIZE, RADIUS)
         pygame.display.update()
 
+#Draw the board on the screen (NOT USED RIGHT NOW)
 def draw_board(board, screen, SQAIZE, RADIUS):
     for c in range(Cols):
         for r in range(Rows):
@@ -347,6 +316,8 @@ def draw_board(board, screen, SQAIZE, RADIUS):
                 pygame.draw.circle(screen, RED, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
             if board[r][c] == 0:
                 pygame.draw.circle(screen, YELLOW, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
+
+# ******** MAIN **********
 
 def main():
     pygame.init()

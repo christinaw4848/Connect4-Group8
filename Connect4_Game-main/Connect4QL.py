@@ -1,10 +1,10 @@
 """
 This is the Q-Learning file that contains the implementation of the Q-Learning algorithm for the Connect 4 game. 
+This file is modeled from the original baseline code from: https://github.com/captnofdead/Connect4_Game.
 It functions to perform the Q-Learning search, choose the best move, and evaluate the board state.
 
 It includes a training function that trains the Q-Learning agent against an MCTS (100 simulations) agent, and saves the trained Q-table to a file.
-It features shaped rewards and elipson decay for better training performance.
-Uses the standard evaluation function from Connect4Eval.py to evaluate the board state.
+It features shaped rewards (eval function) and epsilon decay for better training performance.
 
 """
 
