@@ -142,7 +142,7 @@ function createChart(result, index) {
       scales: {
         x: {
           min: 0,
-          max: 6,
+          max: 30,
           beginAtZero: true,
           ticks: {
             precision: 0

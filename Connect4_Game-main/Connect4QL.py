@@ -14,6 +14,7 @@ import matplotlib.pyplot as plt
 import TreeNode
 import Connect4MCTS
 import Board
+from Connect4Eval import evaluate
 
 
 CC = 2 #Exploring desires
@@ -85,11 +86,21 @@ def human_player(current_node, board, turn):
 
 #Q-Learning
 gamma = 0.7     # discount factor
-epsilon = 0.3   # exploration rate
+epsilon = 1.0   # exploration rate (starts high, decays over training)
+epsilon_start = 1.0
+epsilon_end = 0.05
+epsilon_decay = 0.998
 alpha = 0.8     # learning rate
 qtable500 = {}     # global Q table
 qtable1000 = {}     # global Q table
 qtable2000 = {}     # global Q table
+
+# Shaped reward scaling — keep intermediate rewards smaller than terminal rewards
+SHAPE_SCALE = 0.1
+
+def get_shaped_reward(board, player):
+    """Use the shared evaluation function as intermediate shaped reward."""
+    return evaluate(board, player) * SHAPE_SCALE
 
 #amount of training
 TRAINING = 0
@@ -216,7 +227,7 @@ def q_update(parent_node, last_state_action, qtable):
 
     #if game is ongoing...
     else:
-        reward = 0.0
+        reward = get_shaped_reward(parent_node.state, AI_PLAYER)
         next_child = TreeNode.GetNeighbourMoves(parent_node.state, parent_node.turn)
         if not next_child:
             max_next = 0.0
@@ -254,6 +265,10 @@ def trainer(training,filename):
     for i in range(n):
 
         print(i)
+
+        # Decay exploration rate over training
+        global epsilon
+        epsilon = max(epsilon_end, epsilon * epsilon_decay)
 
         #Set player and opponent
         set_player_opponent(i%2)
@@ -336,7 +351,7 @@ def trainer(training,filename):
 
 
 def main():
-    print("Hi!")
+    train()
 
 if __name__ == '__main__':
     main()
