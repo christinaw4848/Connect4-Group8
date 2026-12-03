@@ -10,27 +10,15 @@ Uses the standard evaluation function from Connect4Eval.py to evaluate the board
 
 """
 
-
 # Necessary imports
-import pickle
-import os
 import random
 import math
-import pygame as pygame
 import copy
 import time
-import gzip
-
 
 #From other files
 import Board
 import TreeNode
-
-# Constants
-BLUE = (0, 0, 255)
-BLACK = (0, 0, 0)
-RED = (255, 0, 0)
-YELLOW = (255, 255, 0)
 
 # Constants for the game
 CC = 2
@@ -64,24 +52,6 @@ def set_player_opponent(player):
      global AI_PLAYER,OPPONENT
      AI_PLAYER = player
      OPPONENT = (player+1)%2
-
-# NOT USED
-# This is a function to simulate the game for human player
-#     here we take the input from the user and play it on the board
-def human_player(current_node, board, turn, col):
-
-    board_cpy = copy.deepcopy(board)
-
-    i = 0
-    while board_cpy[i][col] == 2 and i < Rows-1:
-        i += 1
-    if board_cpy[i][col] != 2:
-        i -= 1
-    board_cpy[i][col] = turn
-    board = board_cpy
-
-    return TreeNode.TreeNode(board, current_node, turn^1)
-
 
 # ******** MCTS ALGORITHM **********
 
@@ -163,10 +133,6 @@ def simulation(board, turn):
 
     #It's a draw!
     return 3
-
-#check if a move is legal (i.e. if the top row of the column is empty) 
-def islegal(board,col):
-    return board[0][col] == 2
 
 # MCTS algorithm function that runs MCTS for n iterations 
 def mcts_n(parent_node, n):
@@ -251,84 +217,3 @@ def ql_training_mcts(board, turn, n):
     node = TreeNode.TreeNode(board, None, turn)
 
     return mcts_n(node, n)
-
-#Drawing the board (NOT USED RIGHT NOW)
-def game_driver(screen, SQAIZE, width, RADIUS):
-    turn = 0
-    count = 0
-    draw = 0
-    winner2 = 0
-    num_games = 1
-    in_time = time.time()
-
-    # Load the Q-table from the same folder as this script
-    qtable_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "qplay.dat.gz")
-    qtable = pickle.load(gzip.open(qtable_path, "rb"))
-    board = Board.create_board()
-    current_node = TreeNode.TreeNode(board, None, 0)
-    current_state = current_node.state
-    lastmove = 0
-    px = 0
-    game_running = True
-    while game_running:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                game_running = False
-            if event.type == pygame.MOUSEMOTION:
-                px = event.pos[0]
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                if Board.check_win_draw(current_state) != 2:
-                    game_running = False
-                else:
-                    if turn == 0:
-                        px = event.pos[0]
-                        col = int(math.floor(px/SQAIZE))
-                        if islegal(current_state, col):
-                            current_node = human_player(current_node, current_state, turn, col)
-                            current_state = current_node.state
-                            lastmove = 1
-                            turn = turn ^ 1
-                    else:
-                        px = event.pos[0]
-                        col = int(math.floor(px / SQAIZE))
-                        if islegal(current_state, col):
-                            current_node = mcts_n(current_node, 200)
-                            current_state = current_node.state
-                            lastmove = 0
-                            turn = turn ^ 1
-
-        screen.fill(BLACK)        
-        if turn == 0:
-            pygame.draw.circle(screen, RED, (px, int(SQAIZE/2)), RADIUS)
-        else:
-            pygame.draw.circle(screen, YELLOW, (px, int(SQAIZE/2)), RADIUS)
-        draw_board(current_state, screen, SQAIZE, RADIUS)
-        pygame.display.update()
-
-#Draw the board on the screen (NOT USED RIGHT NOW)
-def draw_board(board, screen, SQAIZE, RADIUS):
-    for c in range(Cols):
-        for r in range(Rows):
-            pygame.draw.rect(screen, BLUE, (c*SQAIZE, r*SQAIZE+SQAIZE, SQAIZE, SQAIZE))
-            if board[r][c] == 2:
-                pygame.draw.circle(screen, BLACK, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
-            if board[r][c] == 1:
-                pygame.draw.circle(screen, RED, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
-            if board[r][c] == 0:
-                pygame.draw.circle(screen, YELLOW, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
-
-# ******** MAIN **********
-
-def main():
-    pygame.init()
-    SQAIZE = 100
-    width = Cols * SQAIZE
-    height = (Rows + 1) * SQAIZE
-    size = (width, height)
-    RADIUS = int(SQAIZE/2-3)
-    screen = pygame.display.set_mode(size)
-    game_driver(screen, SQAIZE, width, RADIUS)
-    pygame.quit()
-
-if __name__ == '__main__':
-    main()

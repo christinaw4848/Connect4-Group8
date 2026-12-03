@@ -1,5 +1,5 @@
 """
-This is a runner file for AI vs AI games in Connect4. 
+This is a stats runner file that saves AI vs AI statistics in Connect4. 
 It allows you to run multiple configurations of AI agents against each other, collect statistics, and save the results to JSON files.
 Assumes Q-Learning agent has been trained and the Q-table is available for use.
 
@@ -534,6 +534,7 @@ def main_ql_vs_ql():
 
 # ******** MAIN **********
 
+#main to execute games + save statistics
 if __name__ == '__main__': 
 
     #run all the main functions in parallel using multiprocessing

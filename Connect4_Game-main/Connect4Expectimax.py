@@ -7,16 +7,17 @@ Uses the standard evaluation function from Connect4Eval.py to evaluate the board
 
 """
 #Necessary imports
-import pygame
-import copy
 import time
-import sys
 import math
 
 #import other files
 import TreeNode
 import Board
 from Connect4Eval import evaluate
+
+#Board rows + cols
+Cols = 7
+Rows = 6
 
 # dataset lookup (skipped if the package/internet is unavailable)
 try:
@@ -53,51 +54,17 @@ def set_exp_stats():
 def get_exp_stats():
     return Statistics_EXP
 
-#Constants for colors and board dimensions
-BLUE = (0, 0, 255)
-BLACK = (0, 0, 0)
-RED = (255, 0, 0)
-YELLOW = (255, 255, 0)
-
-# Constants for board dimensions
-Rows = 6
-Cols = 7
-
 # expectimax implementation
 AI_PLAYER = 0
-OPPONENT = 1 # human, other AI
+OPPONENT = 1
+SEARCH_DEPTH = 2
 
 # Determine which player is maximizing and which is minimizing
 MAX_PLAYER = AI_PLAYER
 MIN_PLAYER = OPPONENT
-
-SEARCH_DEPTH = 6 # default depth used for human vs ai
-AI_PLAYER_DEPTH = 6 # only used for ai vs ai
-OPPONENT_DEPTH = 6 # only used for ai vs ai
 FIRST_PLAYER = OPPONENT
 
 # ******** EXPECTIMAX ALGORITHM **********
-
-#function --
-def expectimax_player(board, max_player=AI_PLAYER, depth=SEARCH_DEPTH):
-
-    global MAX_PLAYER, MIN_PLAYER
-    MAX_PLAYER = max_player
-    MIN_PLAYER = max_player ^ 1
-
-    root = TreeNode.TreeNode(board, None, max_player)
-    if (Board.check_win_draw(board) != 2 or not root.Poss_Child):
-        return root
-
-    best_child = root.Poss_Child[0]
-    best_value = -math.inf
-    for child_board in root.Poss_Child:
-        child = TreeNode.TreeNode(child_board, root, MIN_PLAYER)
-        value = expectimax(child, child_board, depth - 1)
-        if (value > best_value):
-            best_value = value
-            best_child = child_board
-    return TreeNode.TreeNode(best_child, root, max_player)
 
 # function to return the board with the best move for the AI player using expectimax
 def move_board_expectimax (board,max_player,depth):
@@ -146,8 +113,10 @@ def set_max_depth(depth):
      global SEARCH_DEPTH
      SEARCH_DEPTH = depth
 
-#function ---
+#function to perform the expectimax algorithm + get best move
 def expectimax(node, board, depth = SEARCH_DEPTH):
+
+    #check if win/lose/draw and reward accordingly
     winner = Board.check_win_draw(board)
     if winner == MAX_PLAYER:
         return 100000
@@ -172,7 +141,8 @@ def expectimax(node, board, depth = SEARCH_DEPTH):
         value = expectimax(child_node, child, depth - 1)
         total_value += value
     return total_value / len(node.Poss_Child) if node.Poss_Child else 0
-        
+
+#function to get # of plys
 def plys(board):
     return sum(1 for row in board for cell in row if cell != 2)
 
@@ -230,199 +200,3 @@ def evaluation_function(board, turn=MAX_PLAYER):
                 return 0
 
     return evaluate(board, turn)
-
-
-# This is a function to simulate the game for human player
-#     here we take the input from the user and play it on the board
-def human_player(current_node, board, turn, col):
-    if col < 0 or col >= Cols or board[0][col] != 2:
-        return current_node
-
-    board_cpy = copy.deepcopy(board)
-    for row in range(Rows - 1, -1, -1):
-        if board_cpy[row][col] == 2:
-            board_cpy[row][col] = turn
-            break
-
-    next_turn = turn ^ 1
-    return TreeNode.TreeNode(board_cpy, current_node, next_turn)
-
-# Checks which player to maximize for in ai vs. ai
-def expectimax_player_for_turn(
-    board,
-    turn,
-    ai_player_depth=AI_PLAYER_DEPTH,
-    opponent_depth=OPPONENT_DEPTH,
-):
-    depth = ai_player_depth if turn == AI_PLAYER else opponent_depth
-    return expectimax_player(board, max_player=turn, depth=depth)
-
-# Allow either human or AI to have first move (this is only for human vs AI play which has been used to test the expectimax implementation and evaluation function)
-def choose_first_player(screen, width, height):
-    font = pygame.font.Font(None, 42)
-    prompt = font.render("Press H for human first or A for AI first", True, YELLOW)
-    prompt_rect = prompt.get_rect(center=(width // 2, height // 2))
-    screen.fill(BLACK)
-    screen.blit(prompt, prompt_rect)
-    pygame.display.update()
-
-    while True:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                sys.exit()
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_h:
-                    return OPPONENT
-                if event.key == pygame.K_a:
-                    return AI_PLAYER
-
-def game_driver(screen, SQAIZE, width, RADIUS, first_player=OPPONENT):
-    global MAX_PLAYER, MIN_PLAYER, FIRST_PLAYER
-    MAX_PLAYER = AI_PLAYER
-    MIN_PLAYER = OPPONENT
-    FIRST_PLAYER = first_player
-    turn = first_player
-    count = 0
-    draw = 0
-    winner2 = 0
-    num_games = 1
-    in_time = time.time()
-
-    # qtable = pickle.load(gzip.open(os.path.dirname(os.path.realpath(__file__))+"/qplay.dat.gz", "rb"))
-    board = Board.create_board()
-    current_node = TreeNode.TreeNode(board, None, first_player)
-    current_state = current_node.state
-    lastmove = 0
-    draw_board(current_state, screen, SQAIZE, RADIUS)
-    while Board.check_win_draw(current_state) == 2:
-        if turn == AI_PLAYER:
-            current_node = expectimax_player(current_state)
-            current_state = current_node.state
-            turn = turn ^ 1
-            draw_board(current_state, screen, SQAIZE, RADIUS)
-            continue
-
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                sys.exit()
-            if event.type == pygame.MOUSEMOTION:
-                pygame.draw.rect(screen, BLACK, (0, 0, width, SQAIZE))
-                px = event.pos[0]
-                if turn == OPPONENT:
-                    pygame.draw.circle(screen, RED, (px, int(SQAIZE/2)), RADIUS)
-                else:
-                    pygame.draw.circle(screen, YELLOW, (px, int(SQAIZE/2)), RADIUS)
-            pygame.display.update()
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                px = event.pos[0]
-                col = int(math.floor(px/SQAIZE))
-                current_node = human_player(current_node, current_state, turn, col)
-                if current_node.state == current_state:
-                    continue
-                current_state = current_node.state
-                lastmove = 1
-                turn = turn ^ 1
-                draw_board(current_state, screen, SQAIZE, RADIUS)
-    pygame.time.wait(3000)
-
-def draw_board(board, screen, SQAIZE, RADIUS):
-    for c in range(Cols):
-        for r in range(Rows):
-            pygame.draw.rect(screen, BLUE, (c*SQAIZE, r*SQAIZE+SQAIZE, SQAIZE, SQAIZE))
-            if board[r][c] == 2:
-                pygame.draw.circle(screen, BLACK, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
-            if board[r][c] == 1:
-                pygame.draw.circle(screen, RED, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
-            if board[r][c] == 0:
-                pygame.draw.circle(screen, YELLOW, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
-    pygame.display.update()
-
-def expectimax_vs_expectimax_game(
-    screen,
-    SQAIZE,
-    width,
-    RADIUS,
-    first_player,
-    ai_player_depth=AI_PLAYER_DEPTH,
-    opponent_depth=OPPONENT_DEPTH,
-):
-    global FIRST_PLAYER
-    FIRST_PLAYER = first_player
-    current_state = Board.create_board()
-    turn = first_player
-    draw_board(current_state, screen, SQAIZE, RADIUS)
-
-    while Board.check_win_draw(current_state) == 2:
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                sys.exit()
-
-        current_node = expectimax_player_for_turn(
-            current_state,
-            turn,
-            ai_player_depth,
-            opponent_depth,
-        )
-        current_state = current_node.state
-        draw_board(current_state, screen, SQAIZE, RADIUS)
-        turn = turn ^ 1
-        pygame.time.wait(250)
-
-    pygame.time.wait(3000)
-    win_draw = Board.check_win_draw(current_state)
-    print("Game over. Winner: ", "AI" if win_draw == AI_PLAYER else "Opponent" if win_draw == OPPONENT else "Draw")
-    
-def expectimax_vs_expectimax(
-    screen,
-    SQAIZE,
-    width,
-    RADIUS,
-    ai_player_depth=AI_PLAYER_DEPTH,
-    opponent_depth=OPPONENT_DEPTH,
-):
-    global MAX_PLAYER, MIN_PLAYER
-    for i in range(6):
-        starter = AI_PLAYER if i % 2 == 0 else OPPONENT
-        MAX_PLAYER = starter
-        MIN_PLAYER = OPPONENT if starter == AI_PLAYER else AI_PLAYER
-        expectimax_vs_expectimax_game(
-            screen,
-            SQAIZE,
-            width,
-            RADIUS,
-            starter,
-            ai_player_depth,
-            opponent_depth,
-        )
-
-def main():
-    global MAX_PLAYER, MIN_PLAYER
-    # Set as True for expectimax AI vs expectimax AI, or False for human vs expectimax AI
-    RUN_AI_SELF_PLAY = True
-    pygame.init()
-    SQAIZE = 100
-    width = Cols * SQAIZE
-    height = (Rows + 1) * SQAIZE
-    size = (width, height)
-    RADIUS = int(SQAIZE/2-3)
-    screen = pygame.display.set_mode(size)
-    pygame.display.update()
-    if RUN_AI_SELF_PLAY:
-        expectimax_vs_expectimax(
-            screen,
-            SQAIZE,
-            width,
-            RADIUS,
-            ai_player_depth=2,
-            opponent_depth=4,
-        )
-            
-    # runs game for human to play AI
-    else:
-        MAX_PLAYER = AI_PLAYER
-        MIN_PLAYER = OPPONENT
-        first_player = choose_first_player(screen, width, height)
-        game_driver(screen, SQAIZE, width, RADIUS, first_player)
-
-if __name__ == '__main__':
-    main()

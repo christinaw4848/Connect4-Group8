@@ -28,20 +28,11 @@
 
 import copy      # deepcopy: make independent copies of the board
 import math      # math.inf (infinity) and math.floor
-import sys       # sys.exit() when the pygame window is closed
 import time      # time.perf_counter() to measure how long a search takes
 
-import pygame    # draws the game window for human vs minimax
 
 import Board     # only used for Board.create_board() (makes an empty board)
 from Connect4Eval import evaluate
-
-
-# Colours as (Red, Green, Blue) values, used by pygame
-BLUE = (0, 0, 255)
-BLACK = (0, 0, 0)
-RED = (255, 0, 0)
-YELLOW = (255, 255, 0)
 
 # Board size and the value that marks an empty cell
 Rows = 6
@@ -58,11 +49,6 @@ DEFAULT_DEPTH = 4
 # It is much bigger than any score evaluate() can give, so a real win
 # always beats a board that just "looks good".
 WIN_SCORE = 100000
-
-# Try centre columns first. Plain minimax visits every node regardless of
-# order, but this makes ties break toward the centre (the stronger move).
-# (With alpha-beta, good move ordering would also make pruning faster.)
-COLUMN_ORDER = [3, 2, 4, 1, 5, 0, 6]
 
 # Stats for the most recent search (same keys as alpha-beta, minus pruning).
 # Reset at the start of every choose_move_minimax() call.
@@ -178,89 +164,3 @@ def move_board_minimax(board, player, depth):
     if col is None:
         return copy.deepcopy(board)
     return drop_piece(board, col, player)
-
-# HUMAN vs MINIMAX (pygame window)
-
-# Which colour each player's pieces are drawn in
-PIECE_COLOURS = {0: YELLOW, 1: RED}
-
-def draw_board(board, screen, SQAIZE, RADIUS):
-    # Draw the whole board. SQAIZE is the size of one cell in pixels.
-    # The top row of the window (height SQAIZE) is left free for the
-    # "hovering" piece, which is why every y position adds + SQAIZE.
-    for c in range(Cols):
-        for r in range(Rows):
-            # blue square for the cell
-            pygame.draw.rect(screen, BLUE, (c*SQAIZE, r*SQAIZE+SQAIZE, SQAIZE, SQAIZE))
-            # circle in the middle: yellow/red for a piece, black if empty
-            colour = PIECE_COLOURS.get(board[r][c], BLACK)
-            pygame.draw.circle(screen, colour, (int(c*SQAIZE+SQAIZE/2), int(r*SQAIZE+SQAIZE+SQAIZE/2)), RADIUS)
-    pygame.display.update()  # show what we just drew
-
-def game_driver(screen, SQAIZE, width, RADIUS, depth, human=0):
-    # Human (player `human`) vs minimax. Player 0 always moves first.
-    # human=0 -> you go first (yellow); human=1 -> minimax goes first.
-    board = Board.create_board()
-    ai = human ^ 1     # the AI is whichever player the human isn't
-    turn = 0           # player 0 starts
-    draw_board(board, screen, SQAIZE, RADIUS)
-
-    # Keep playing until someone wins or the board fills up
-    while Board.check_win_draw(board)!=2 and not is_full(board):
-        if turn == ai:
-            # AI's turn: run the search and play its move
-            board = move_board_minimax(board, ai, depth)
-            stats = get_minimax_stats()
-            print("Minimax (depth", depth, ") nodes:", stats["nodes_visited"],
-                  "time: %.3fs" % stats["search_runtime"])
-            draw_board(board, screen, SQAIZE, RADIUS)
-            turn ^= 1   # switch turns (0 <-> 1)
-            continue
-
-        # Human's turn: handle mouse/window events from pygame
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                # window closed
-                sys.exit()
-            if event.type == pygame.MOUSEMOTION:
-                # draw the piece hovering above the board, following the mouse
-                pygame.draw.rect(screen, BLACK, (0, 0, width, SQAIZE))
-                pygame.draw.circle(screen, PIECE_COLOURS[human], (event.pos[0], int(SQAIZE/2)), RADIUS)
-                pygame.display.update()
-            if event.type == pygame.MOUSEBUTTONDOWN:
-                # turn the mouse's x position into a column number
-                col = int(math.floor(event.pos[0] / SQAIZE))
-                # only accept the click if that column isn't full
-                if 0 <= col < Cols and board[0][col] == EMPTY:
-                    board = drop_piece(board, col, human)
-                    pygame.draw.rect(screen, BLACK, (0, 0, width, SQAIZE))  # clear hover piece
-                    draw_board(board, screen, SQAIZE, RADIUS)
-                    turn ^= 1
-                    break  # stop reading events; it's the AI's turn now
-
-    # Game over: report the result
-    result = Board.check_win_draw(board)
-    if result == 3:
-        print("DRAW!")
-    elif result == human:
-        print("You win!")
-    else:
-        print("Minimax wins!")
-    pygame.time.wait(3000)  # leave the final board on screen for 3 seconds
-
-def main():
-    # Set up the pygame window and start a human vs minimax game
-    pygame.init()
-    SQAIZE = 100                    # each cell is 100x100 pixels
-    width = Cols * SQAIZE
-    height = (Rows + 1) * SQAIZE    # +1 row at the top for the hovering piece
-    RADIUS = int(SQAIZE/2 - 3)      # pieces are slightly smaller than a cell
-    screen = pygame.display.set_mode((width, height))
-    pygame.display.update()
-    game_driver(screen, SQAIZE, width, RADIUS)
-
-
-# Only start the game when this file is run directly (py Connect4Minimax.py),
-# not when another file imports it (e.g. the AI-vs-AI runner).
-if __name__ == '__main__':
-    main()
