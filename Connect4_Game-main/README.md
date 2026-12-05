@@ -1,14 +1,6 @@
 # Connect4_Game
 
-
-
-
 Group 8 CS3346 Final Project: Battle of the AIs: Connect 4 Tourney
-
-
-
-
-
 
 Welcome to the Connect 4 game agents repository!
 This is a Connect 4 project with five different AI agents designed to play the classic game Connect 4. Each agent uses a different AI algorithm to decide which moves to make on their turn. All agents share the same board and evaluation function, and can play against either a human opponent or each other.
@@ -22,7 +14,6 @@ GZip
 Pickle
 PyGame
 ````
-
 
 ## Agents
 
@@ -66,13 +57,6 @@ The Minimax, Alpha-Beta Pruning, Expectimax, and Q-learning agents use an Evalua
 | `AIVersusRunner.py` | Runs **3,600 AI-vs-AI games** (15 agent-pairing configs, 30 games each), collects stats, and saves them to JSON files. | ~20 min |
 | `VisualGamesPlay.py` | Launches a Pygame window to play **AI vs AI** or **Human vs AI**. | ~1 min |
 | `python -m http.server 8000`<br>(run inside `Connect4-Group8/`) | Serves the results folder over HTTP so you can view the JSON results / HTML report at `http://localhost:8000/`. | ~30 sec to start |
-
-
-## Play against AI or watch AI vs AI (How to play)
-
-
-Run `python VisualGamesPlay.py` and choose **AI vs AI** or **Human vs AI**, choose an agent and a strength for the metric (of the ones provided), and the game opens in a Pygame window.
-Then enjoy!
 
 
 ## Disclaimer
