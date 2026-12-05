@@ -95,7 +95,7 @@ def alpha_beta(node, depth, alpha, beta):
         return 100000-depth
     #Check if game has been won by opponent
     elif check_terminal == (Opponent):
-        #Encourage going faster by subtracting depth
+        #Encourage going faster by adding depth
         return -100000+depth
     #Check if game is a tie
     elif check_terminal == 3:

@@ -208,7 +208,7 @@ def get_metric(agent):
                 print("DEFAULT")
                 answer = 2
         case "MCTS": 
-            if answer not in ["100", "200", "300"]:
+            if answer not in ["100", "200", "500"]:
                 print("DEFAULT")
                 answer = 100
         case "Q-Learning":
